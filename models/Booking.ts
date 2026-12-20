@@ -21,6 +21,12 @@ const BookingSchema = new Schema(
       required: false,
     },
 
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: false,
+    },
+
     fullName: {
       type: String,
       required: true,
@@ -106,6 +112,62 @@ const BookingSchema = new Schema(
 
     paidAt: {
       type: Date,
+    },
+
+    // Additive: fare tier, physical seat assignments, itemized breakdown, check-in & audit trail.
+    fareTier: {
+      type: String,
+      enum: ["Lite", "Standard", "Flex"],
+      default: "Lite",
+    },
+
+    selectedSeats: {
+      type: [String],
+      default: [],
+    },
+
+    fareBreakdown: {
+      baseFare: { type: Number },
+      taxesAndFees: { type: Number },
+      bundleFee: { type: Number },
+      seatFee: { type: Number },
+      total: { type: Number },
+    },
+
+    checkedInAt: {
+      type: Date,
+    },
+
+    boardingGroup: {
+      type: String,
+      trim: true,
+    },
+
+    boardingGate: {
+      type: String,
+      trim: true,
+    },
+
+    boardingTime: {
+      type: String,
+      trim: true,
+    },
+
+    boardingSequence: {
+      type: String,
+      trim: true,
+    },
+
+    auditLog: {
+      type: [
+        {
+          event: { type: String, required: true },
+          actor: { type: String, enum: ["passenger", "admin", "system"], default: "system" },
+          detail: { type: String, required: true },
+          at: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
     },
 
     // Additive: names of travellers other than the lead passenger.

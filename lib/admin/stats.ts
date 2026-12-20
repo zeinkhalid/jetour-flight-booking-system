@@ -15,6 +15,10 @@ export type AdminBooking = {
   departureTime: string;
   passengers: number;
   additionalPassengers?: string[];
+  fareTier?: "Lite" | "Standard" | "Flex";
+  selectedSeats?: string[];
+  checkedInAt?: string;
+  boardingGate?: string;
   totalAmount: number;
   paymentMethod?: string;
   paymentStatus?: "Paid" | "Pay later";
@@ -37,7 +41,7 @@ export async function getAdminBookings(status?: string): Promise<AdminBooking[]>
 
 export async function getAdminStats() {
   await connectDB();
-  const [flightAgg, bookingAgg, recent, lowSeats] = await Promise.all([
+  const [flightAgg, bookingAgg, checkedInCount, recent, lowSeats] = await Promise.all([
     Flight.aggregate([
       {
         $group: {
@@ -56,7 +60,8 @@ export async function getAdminStats() {
         },
       },
     ]),
-    Booking.find().sort({ createdAt: -1 }).limit(6).lean(),
+    Booking.countDocuments({ status: "Confirmed", checkedInAt: { $exists: true, $ne: null } }),
+    Booking.find().select("-idempotencyKey -__v").sort({ createdAt: -1 }).limit(6).lean(),
     Flight.find({ status: "Scheduled", availableSeats: { $lte: 5 } })
       .sort({ availableSeats: 1 })
       .limit(5)
@@ -77,8 +82,8 @@ export async function getAdminStats() {
       confirmed: b("Confirmed")?.count ?? 0,
       pending: b("Pending")?.count ?? 0,
       cancelled: b("Cancelled")?.count ?? 0,
+      checkedIn: checkedInCount,
     },
-    // Reservation value only: no payments are collected, so this is not cash received.
     bookedValue: (b("Confirmed")?.revenue ?? 0) + (b("Pending")?.revenue ?? 0),
     recent: plain<AdminBooking[]>(recent),
     lowSeats: plain<FlightType[]>(lowSeats),

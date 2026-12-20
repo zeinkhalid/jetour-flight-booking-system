@@ -9,14 +9,13 @@ import { assertAdminPage } from "@/lib/auth/admin";
 import { formatPeso } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const GLASS =
-  "rounded-[1.75rem] border border-white/10 bg-card shadow-card";
+const PANEL =
+  "rounded-xl border border-border bg-card shadow-card";
 
 function Stat({
   label,
   value,
   note,
-  accent,
 }: {
   label: string;
   value: string;
@@ -24,16 +23,10 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className={cn(GLASS, "relative overflow-hidden p-5")}>
-      {accent ? (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-brand/20 blur-2xl"
-        />
-      ) : null}
+    <div className={cn(PANEL, "p-5")}>
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="relative mt-2 text-3xl font-semibold tabular-nums tracking-tight">{value}</p>
-      {note ? <p className="relative mt-1.5 text-xs leading-5 text-muted-foreground">{note}</p> : null}
+      <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight">{value}</p>
+      {note ? <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{note}</p> : null}
     </div>
   );
 }
@@ -72,30 +65,30 @@ export default async function AdminPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           accent
-          label="Booked value"
+          label="Gross reservation value"
           value={formatPeso(s.bookedValue)}
-          note="Reservation value. Payments are simulated, no money is collected."
+          note={`${s.bookings.confirmed} confirmed · ${s.bookings.pending} pending`}
         />
         <Stat
-          label="Bookings"
-          value={String(s.bookings.total)}
-          note={`${s.bookings.pending} waiting for review`}
+          label="Checked in"
+          value={String(s.bookings.checkedIn)}
+          note={`of ${s.bookings.confirmed} confirmed reservations`}
         />
         <Stat
           label="Scheduled flights"
           value={String(s.flights.scheduled)}
-          note={`${s.flights.total} in the catalog`}
+          note={`${s.flights.total} total flights in network`}
         />
         <Stat
-          label="Open seats"
+          label="Open seat inventory"
           value={s.flights.openSeats.toLocaleString("en-PH")}
-          note="across scheduled flights"
+          note="across active scheduled departures"
         />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_21rem]">
-        <section aria-labelledby="recent" className={GLASS}>
-          <div className="flex items-center justify-between border-b border-white/10 p-5">
+        <section aria-labelledby="recent" className={PANEL}>
+          <div className="flex items-center justify-between border-b border-border p-5">
             <h2 id="recent" className="text-title">Recent bookings</h2>
             <Button asChild variant="ghost" size="sm"><Link href="/admin/bookings">View all</Link></Button>
           </div>
@@ -104,13 +97,13 @@ export default async function AdminPage() {
               No bookings yet. They will show up here as soon as someone reserves a flight.
             </p>
           ) : (
-            <ul className="divide-y divide-white/10">
+            <ul className="divide-y divide-border">
               {s.recent.map((b) => (
                 <li key={b._id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       aria-hidden
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/8 text-xs font-semibold uppercase"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-xs font-semibold uppercase"
                     >
                       {b.fullName.trim().charAt(0) || "?"}
                     </span>
@@ -132,7 +125,7 @@ export default async function AdminPage() {
         </section>
 
         <div className="space-y-6">
-          <section aria-labelledby="status" className={cn(GLASS, "p-5")}>
+          <section aria-labelledby="status" className={cn(PANEL, "p-5")}>
             <h2 id="status" className="text-title">Booking status</h2>
             {s.bookings.total === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">Nothing to chart yet.</p>
@@ -141,7 +134,7 @@ export default async function AdminPage() {
                 <div
                   role="img"
                   aria-label={parts.map((p) => `${p.n} ${p.label.toLowerCase()}`).join(", ")}
-                  className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-white/8"
+                  className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted"
                 >
                   {parts.map((p) =>
                     p.n ? (
@@ -173,8 +166,8 @@ export default async function AdminPage() {
             )}
           </section>
 
-          <section aria-labelledby="low" className={GLASS}>
-            <div className="border-b border-white/10 p-5">
+          <section aria-labelledby="low" className={PANEL}>
+            <div className="border-b border-border p-5">
               <h2 id="low" className="text-title">Selling out</h2>
             </div>
             {s.lowSeats.length === 0 ? (
@@ -182,7 +175,7 @@ export default async function AdminPage() {
                 No scheduled flight has 5 or fewer seats left.
               </p>
             ) : (
-              <ul className="divide-y divide-white/10">
+              <ul className="divide-y divide-border">
                 {s.lowSeats.map((f) => (
                   <li key={f._id} className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm">
                     <span>

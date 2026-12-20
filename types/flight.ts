@@ -18,6 +18,8 @@ export type Flight = {
   tag: string;
   /** Optional: absent on documents created before the additive migration. */
   stops?: number;
+  /** Physical seat codes currently reserved on this flight (e.g. ["12A", "12B"]). */
+  occupiedSeats?: string[];
   /** True for sample flights created by the demo seed script. */
   isDemo?: boolean;
 };

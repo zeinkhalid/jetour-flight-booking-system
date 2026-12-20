@@ -107,6 +107,12 @@ const FlightSchema = new Schema(
       type: Date,
     },
 
+    // Physical seat codes currently locked by active bookings (e.g. ["12A", "12B"]).
+    occupiedSeats: {
+      type: [String],
+      default: [],
+    },
+
     // Set by scripts/seed-demo.mjs so sample flights are always identifiable.
     isDemo: {
       type: Boolean,

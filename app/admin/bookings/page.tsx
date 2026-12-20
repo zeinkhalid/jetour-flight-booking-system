@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { Download } from "lucide-react";
 
 import AdminBookingsTable from "@/components/admin/bookings/AdminBookingsTable";
 import AdminShell from "@/components/admin/layout/AdminShell";
+import { Button } from "@/components/ui/button";
 import { getAdminBookings } from "@/lib/admin/stats";
 import { assertAdminPage } from "@/lib/auth/admin";
 import { cn } from "@/lib/utils";
@@ -19,11 +21,23 @@ export default async function AdminBookingsPage({
   const { status } = await searchParams;
   const active = FILTERS.find((f) => f === status) ?? "All";
   const bookings = await getAdminBookings(active === "All" ? undefined : active);
+  const exportHref =
+    active === "All"
+      ? "/api/admin/bookings/export"
+      : `/api/admin/bookings/export?status=${encodeURIComponent(active)}`;
 
   return (
     <AdminShell
-      title="Bookings"
-      description="Confirm or cancel reservations. Cancelling returns the seats to the flight."
+      title="Bookings & Manifest"
+      description="Manage reservations, confirm counter payments, track check-in, and export passenger manifests."
+      actions={
+        <Button asChild variant="outline" size="sm">
+          <a href={exportHref} download>
+            <Download aria-hidden />
+            Export CSV
+          </a>
+        </Button>
+      }
     >
       <nav aria-label="Filter by status" className="mb-4 flex w-fit gap-1 rounded-xl bg-muted p-1">
         {FILTERS.map((f) => (

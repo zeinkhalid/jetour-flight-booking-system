@@ -59,7 +59,7 @@ export default function AdminBookingsTable({ bookings }: { bookings: AdminBookin
 
   if (bookings.length === 0) {
     return (
-      <p className="rounded-[1.75rem] border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+      <p className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
         No bookings match this filter.
       </p>
     );
@@ -67,13 +67,13 @@ export default function AdminBookingsTable({ bookings }: { bookings: AdminBookin
 
   return (
     <>
-      <div className="overflow-x-auto rounded-[1.75rem] border border-border bg-card shadow-card">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-card">
         <Table className="min-w-[64rem]">
           <TableHeader>
             <TableRow>
               <TableHead>Reference</TableHead>
               <TableHead>Passenger</TableHead>
-              <TableHead>Flight</TableHead>
+              <TableHead>Flight &amp; Seats</TableHead>
               <TableHead className="text-right">Pax</TableHead>
               <TableHead className="text-right">Total</TableHead>
               <TableHead>Status</TableHead>
@@ -86,7 +86,13 @@ export default function AdminBookingsTable({ bookings }: { bookings: AdminBookin
               const busy = busyRef === b.bookingReference;
               return (
                 <TableRow key={b._id}>
-                  <TableCell className="font-medium tabular-nums">{b.bookingReference}</TableCell>
+                  <TableCell>
+                    <div className="font-medium tabular-nums">{b.bookingReference}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {b.fareTier ?? "Lite"}
+                      {b.checkedInAt ? " · Checked in" : ""}
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <div className="font-medium">{b.fullName}</div>
                     <div className="text-xs text-muted-foreground">{b.email}</div>
@@ -98,7 +104,10 @@ export default function AdminBookingsTable({ bookings }: { bookings: AdminBookin
                   </TableCell>
                   <TableCell>
                     <div>{b.flightNo} · {b.route}</div>
-                    <div className="text-xs text-muted-foreground">{b.departureDate} {b.departureTime}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {b.departureDate} {b.departureTime}
+                      {b.selectedSeats?.length ? ` · Seats ${b.selectedSeats.join(", ")}` : ""}
+                    </div>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{b.passengers}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatPeso(b.totalAmount)}</TableCell>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Download } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Download, Printer } from "lucide-react";
+import qrcode from "qrcode-generator";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -9,19 +10,17 @@ import type { PublicBooking } from "@/lib/bookings/serialize";
 import { normalizeDate } from "@/lib/flights/search";
 import { formatTime12 } from "@/lib/format";
 
-// One SVG is both the on-screen ticket and the saved image, so they can never drift apart.
-// Everything is drawn with literal colours and system fonts: an SVG rendered to an image
-// can't see CSS variables or web fonts.
+// One SVG is both the on-screen boarding pass and the saved PNG image, so they never drift apart.
+// Literal colors and system fonts are used so canvas serialization stays crisp in every browser.
 const W = 440;
-const H = 860;
+const H = 940;
 const FONT = "Helvetica, Arial, sans-serif";
 const MONO = '"Courier New", Courier, monospace';
 
-// Two quiet glass pieces with a notch at the top and bottom, like a torn stub.
 const TOP =
-  "M68 40H202A18 18 0 0 0 238 40H372A28 28 0 0 1 400 68V452A28 28 0 0 1 372 480H68A28 28 0 0 1 40 452V68A28 28 0 0 1 68 40Z";
+  "M60 36H198A22 22 0 0 0 242 36H380A24 24 0 0 1 404 60V460A24 24 0 0 1 380 484H60A24 24 0 0 1 36 460V60A24 24 0 0 1 60 36Z";
 const BOTTOM =
-  "M68 492H372A28 28 0 0 1 400 520V792A28 28 0 0 1 372 820H238A18 18 0 0 0 202 820H68A28 28 0 0 1 40 792V520A28 28 0 0 1 68 492Z";
+  "M60 496H380A24 24 0 0 1 404 520V880A24 24 0 0 1 380 904H242A22 22 0 0 0 198 904H60A24 24 0 0 1 36 880V520A24 24 0 0 1 60 496Z";
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
@@ -46,10 +45,10 @@ function shortDay(iso: string): string {
 function Field({ x, y, label, value }: { x: number; y: number; label: string; value: string }) {
   return (
     <g fontFamily={FONT}>
-      <text x={x} y={y} fontSize="11" letterSpacing="1.6" fill="#ffffff" fillOpacity="0.5">
+      <text x={x} y={y} fontSize="10" letterSpacing="1.8" fill="#ffffff" fillOpacity="0.48">
         {label}
       </text>
-      <text x={x} y={y + 25} fontSize="18" fontWeight="500" fill="#ffffff">
+      <text x={x} y={y + 23} fontSize="17" fontWeight="500" fill="#f5f5f3">
         {value}
       </text>
     </g>
@@ -62,7 +61,37 @@ export default function BookingTicket({ booking }: { booking: PublicBooking }) {
 
   const [from, to] = splitRoute(booking.route);
   const ref = booking.bookingReference;
-  const seat = booking.seatPreference.replace(/ seat$/i, "").replace(/^Any available$/i, "Any");
+  const checkedIn = Boolean(booking.checkedInAt);
+  const seatLabel = booking.selectedSeats.length
+    ? booking.selectedSeats.join(", ")
+    : booking.seatPreference.replace(/ seat$/i, "").replace(/^Any available$/i, "Assign @ Gate");
+  const gate = booking.boardingGate ?? "TBA";
+  const group = booking.boardingGroup ?? "Group 3";
+  const boardingAt = booking.boardingTime ? formatTime12(booking.boardingTime) : formatTime12(booking.departureTime);
+
+  const qrData = useMemo(() => {
+    const payload = [
+      "JT1",
+      ref,
+      booking.flightNo,
+      `${from?.code ?? ""}-${to?.code ?? ""}`,
+      normalizeDate(booking.departureDate) ?? booking.departureDate,
+      booking.selectedSeats.join("+") || "AUTO",
+      `PAX${booking.passengers}`,
+      checkedIn ? "CI" : "OK",
+    ].join("|");
+    const qr = qrcode(0, "M");
+    qr.addData(payload);
+    qr.make();
+    const n = qr.getModuleCount();
+    const cells: [number, number][] = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) cells.push([c, r]);
+      }
+    }
+    return { size: n, cells };
+  }, [ref, booking.flightNo, booking.departureDate, booking.selectedSeats, booking.passengers, from?.code, to?.code, checkedIn]);
 
   async function toPng(): Promise<Blob> {
     const svg = svgRef.current;
@@ -73,7 +102,7 @@ export default function BookingTicket({ booking }: { booking: PublicBooking }) {
       const img = new Image();
       await new Promise<void>((resolve, reject) => {
         img.onload = () => resolve();
-        img.onerror = () => reject(new Error("Could not render the ticket"));
+        img.onerror = () => reject(new Error("Could not render the boarding pass"));
         img.src = url;
       });
       const scale = 3;
@@ -95,32 +124,37 @@ export default function BookingTicket({ booking }: { booking: PublicBooking }) {
     setBusy(true);
     try {
       const blob = await toPng();
-      const name = `jetour-ticket-${ref}.png`;
+      const name = `jetour-boarding-pass-${ref}.png`;
       const file = new File([blob], name, { type: "image/png" });
-      // On phones the share sheet offers "Save Image"; elsewhere a normal download.
       if (
         window.matchMedia("(pointer: coarse)").matches &&
         navigator.canShare?.({ files: [file] })
       ) {
-        await navigator.share({ files: [file], title: `Jetour ticket ${ref}` });
+        await navigator.share({ files: [file], title: `Jetour boarding pass ${ref}` });
       } else {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = name;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        toast.success("Ticket saved as an image.");
+        toast.success("Boarding pass saved as PNG.");
       }
     } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return; // closed the share sheet
-      toast.error("Couldn't save the ticket. Try a screenshot instead.");
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      toast.error("Couldn't save the boarding pass. Try printing or a screenshot.");
     } finally {
       setBusy(false);
     }
   }
 
+  const qrSizePx = 112;
+  const qrPad = 8;
+  const qrX = 256;
+  const qrY = 742;
+  const cellPx = (qrSizePx - qrPad * 2) / qrData.size;
+
   return (
-    <section aria-label="Your ticket" className="mx-auto w-full max-w-sm">
+    <section aria-label="Your boarding pass" className="mx-auto w-full max-w-sm">
       <svg
         ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
@@ -128,82 +162,118 @@ export default function BookingTicket({ booking }: { booking: PublicBooking }) {
         width={W}
         height={H}
         role="img"
-        aria-label={`Ticket ${ref}: ${from?.code} to ${to?.code}, flight ${booking.flightNo}, ${shortDay(booking.departureDate)} at ${formatTime12(booking.departureTime)}`}
-        className="h-auto w-full overflow-hidden rounded-[2rem]"
+        aria-label={`Boarding pass ${ref}: ${from?.code} to ${to?.code}, flight ${booking.flightNo}, ${shortDay(booking.departureDate)} at ${formatTime12(booking.departureTime)}`}
+        className="h-auto w-full overflow-hidden rounded-2xl border border-border shadow-pop"
       >
-        <defs>
-          <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0.09" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0.05" />
-          </linearGradient>
-        </defs>
+        <rect width={W} height={H} fill="#09090b" />
 
-        <rect width={W} height={H} fill="#0a0b0c" />
+        {/* Matte carbon ticket halves */}
+        <path d={TOP} fill="#121216" stroke="#ffffff" strokeOpacity="0.12" strokeWidth="1" />
+        <path d={BOTTOM} fill="#121216" stroke="#ffffff" strokeOpacity="0.12" strokeWidth="1" />
+        <line x1="56" y1="490" x2="384" y2="490" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1" strokeDasharray="4 6" />
 
-        {/* Glass pieces */}
-        <path d={TOP} fill="url(#glass)" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="1" />
-        <path d={BOTTOM} fill="url(#glass)" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="1" />
-        <line x1="54" y1="486" x2="386" y2="486" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="1" strokeDasharray="3 5" />
-
-        {/* Top: route */}
-        <text x="220" y="92" textAnchor="middle" fontFamily={FONT} fontSize="11" letterSpacing="4" fill="#ffffff" fillOpacity="0.45">
-          JETOUR
+        {/* Masthead */}
+        <text x="64" y="84" fontFamily={MONO} fontSize="11" letterSpacing="3.5" fill="#d4b078">
+          JETOUR AIRWAYS
+        </text>
+        <text x="376" y="84" textAnchor="end" fontFamily={MONO} fontSize="10" letterSpacing="2" fill="#ffffff" fillOpacity="0.55">
+          {booking.fareTier.toUpperCase()} · {booking.boardingSequence ?? "E-TICKET"}
         </text>
 
-        <g fontFamily={FONT} textAnchor="middle" fontWeight="500" fontSize="56" letterSpacing="-1.5" fill="#ffffff">
-          <text x="108" y="250">{from?.code}</text>
-          <text x="332" y="250">{to?.code}</text>
+        {/* Route IATA codes */}
+        <g fontFamily={FONT} textAnchor="middle" fontWeight="600" fontSize="58" letterSpacing="-2" fill="#f5f5f3">
+          <text x="112" y="220">{from?.code}</text>
+          <text x="328" y="220">{to?.code}</text>
         </g>
-        <path d="M190 234H250M241 225L250 234L241 243" fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <g fontFamily={FONT} textAnchor="middle" fontSize="14" fill="#ffffff" fillOpacity="0.55">
-          <text x="108" y="280">{clip(from?.city ?? "", 14)}</text>
-          <text x="332" y="280">{clip(to?.city ?? "", 14)}</text>
+        <path d="M190 204H250M241 195L250 204L241 213" fill="none" stroke="#d4b078" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        <g fontFamily={FONT} textAnchor="middle" fontSize="13" fill="#ffffff" fillOpacity="0.55">
+          <text x="112" y="248">{clip(from?.city ?? "", 14)}</text>
+          <text x="328" y="248">{clip(to?.city ?? "", 14)}</text>
         </g>
 
-        <text x="220" y="372" textAnchor="middle" fontFamily={FONT} fontSize="14" fill="#ffffff" fillOpacity="0.8">
-          {booking.flightNo} · {booking.classType}
+        {/* Flight strip */}
+        <line x1="64" y1="292" x2="376" y2="292" stroke="#ffffff" strokeOpacity="0.08" />
+        <Field x={64} y={326} label="FLIGHT" value={booking.flightNo} />
+        <Field x={176} y={326} label="CABIN" value={clip(booking.classType, 12)} />
+        <Field x={306} y={326} label="GROUP" value={group} />
+
+        {/* Status pill */}
+        <circle cx="72" cy="426" r="3.5" fill={checkedIn ? "#5fd397" : "#d4b078"} />
+        <text x="86" y="430" fontFamily={MONO} fontSize="11" letterSpacing="2.4" fill="#f5f5f3" fillOpacity="0.88">
+          {checkedIn ? "CHECKED IN · BOARDING PASS" : "CONFIRMED · READY FOR CHECK-IN"}
         </text>
 
-        <circle cx="170" cy="424" r="3" fill="#5fd397" />
-        <text x="182" y="428" fontFamily={FONT} fontSize="11" letterSpacing="3" fill="#ffffff" fillOpacity="0.7">
-          CONFIRMED
-        </text>
+        {/* Bottom stub: operational boarding details */}
+        <Field x={64} y={544} label="DATE" value={shortDay(booking.departureDate)} />
+        <Field x={172} y={544} label={checkedIn ? "BOARDING" : "DEPARTS"} value={boardingAt} />
+        <Field x={296} y={544} label="GATE" value={gate} />
 
-        {/* Bottom: details */}
-        <Field x={68} y={548} label="DATE" value={shortDay(booking.departureDate)} />
-        <Field x={170} y={548} label="DEPARTS" value={formatTime12(booking.departureTime)} />
-        <Field x={298} y={548} label="PAX" value={String(booking.passengers)} />
-        <Field x={68} y={616} label="PASSENGER" value={clip(booking.fullName, 17)} />
-        <Field x={298} y={616} label="SEAT" value={clip(seat, 9)} />
+        <Field x={64} y={616} label="PASSENGER" value={clip(booking.fullName, 18)} />
+        <Field x={296} y={616} label="PAX" value={String(booking.passengers)} />
 
-        <line x1="68" y1="690" x2="372" y2="690" stroke="#ffffff" strokeOpacity="0.1" />
-        <text x="68" y="730" fontFamily={FONT} fontSize="11" letterSpacing="1.6" fill="#ffffff" fillOpacity="0.5">
+        <Field x={64} y={684} label="SEAT(S)" value={clip(seatLabel, 24)} />
+
+        <line x1="64" y1="726" x2="376" y2="726" stroke="#ffffff" strokeOpacity="0.1" />
+
+        {/* Reference + Real Scannable QR Code */}
+        <text x={64} y={766} fontFamily={FONT} fontSize="10" letterSpacing="1.8" fill="#ffffff" fillOpacity="0.48">
           BOOKING REFERENCE
         </text>
         <text
-          x="68"
-          y="772"
+          x={64}
+          y={802}
           fontFamily={MONO}
           fontWeight="700"
-          fontSize={Math.min(30, 300 / (ref.length * 0.64))}
-          letterSpacing="3"
-          fill="#ffffff"
+          fontSize={Math.min(24, 175 / (ref.length * 0.62))}
+          letterSpacing="2"
+          fill="#f5f5f3"
         >
           {ref}
         </text>
+        <text x={64} y={838} fontFamily={FONT} fontSize="11" fill="#ffffff" fillOpacity="0.48">
+          Present QR at security
+        </text>
+        <text x={64} y={854} fontFamily={FONT} fontSize="11" fill="#ffffff" fillOpacity="0.48">
+          and boarding gate.
+        </text>
+
+        {/* Scannable QR matrix */}
+        <g transform={`translate(${qrX}, ${qrY})`}>
+          <rect width={qrSizePx} height={qrSizePx} rx="8" fill="#ffffff" />
+          {qrData.cells.map(([c, r]) => (
+            <rect
+              key={`${c}-${r}`}
+              x={qrPad + c * cellPx}
+              y={qrPad + r * cellPx}
+              width={cellPx + 0.15}
+              height={cellPx + 0.15}
+              fill="#09090b"
+            />
+          ))}
+        </g>
       </svg>
 
-      <Button
-        type="button"
-        variant="brand"
-        size="lg"
-        className="mt-4 w-full"
-        onClick={save}
-        disabled={busy}
-      >
-        <Download aria-hidden />
-        {busy ? "Preparing…" : "Save ticket as image"}
-      </Button>
+      <div className="mt-4 grid grid-cols-2 gap-2.5 print:hidden">
+        <Button
+          type="button"
+          variant="brand"
+          size="lg"
+          onClick={save}
+          disabled={busy}
+        >
+          <Download aria-hidden />
+          {busy ? "Exporting…" : "Save PNG"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={() => window.print()}
+        >
+          <Printer aria-hidden />
+          Print pass
+        </Button>
+      </div>
     </section>
   );
 }

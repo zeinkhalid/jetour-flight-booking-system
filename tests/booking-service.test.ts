@@ -25,8 +25,11 @@ vi.mock("@/models/Booking", () => ({
   },
 }));
 
-const { createBooking, changeBookingStatus, lookupBooking, markBookingPaid } = await import(
-  "@/lib/bookings/service"
+const { createBooking, changeBookingStatus, lookupBooking, markBookingPaid, checkInBooking } =
+  await import("@/lib/bookings/service");
+const { computeFareBreakdown } = await import("@/lib/bookings/pricing");
+const { autoAssignSeats, buildCabinLayout, computeBoardingTime } = await import(
+  "@/lib/bookings/seats"
 );
 
 const input = {
@@ -37,6 +40,8 @@ const input = {
   passengers: 2,
   additionalPassengers: ["Maria Dela Cruz"],
   seatPreference: "Window seat" as const,
+  fareTier: "Lite" as const,
+  selectedSeats: [] as string[],
   specialRequest: "",
   paymentMethod: "Airport counter" as const,
   idempotencyKey: "0123456789abcdef0123",
@@ -75,9 +80,28 @@ describe("createBooking", () => {
   });
 
   it("returns the existing booking for a repeated idempotency key without touching seats", async () => {
-    bookingFindOne.mockResolvedValue({ bookingReference: "JT-EXISTING" });
+    bookingFindOne.mockResolvedValue({
+      bookingReference: "JT-EXISTING",
+      email: input.email,
+      flightNo: input.flightNo,
+      passengers: input.passengers,
+    });
     const r = await createBooking(input);
     expect(r.created).toBe(false);
+    expect(flightFindOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("rejects an idempotency key belonging to a different booking", async () => {
+    bookingFindOne.mockResolvedValue({
+      bookingReference: "JT-OTHER",
+      email: "someone.else@example.com",
+      flightNo: input.flightNo,
+      passengers: input.passengers,
+    });
+    await expect(createBooking(input)).rejects.toMatchObject({
+      status: 409,
+      code: "IDEMPOTENCY_CONFLICT",
+    });
     expect(flightFindOneAndUpdate).not.toHaveBeenCalled();
   });
 
@@ -121,6 +145,13 @@ describe("changeBookingStatus", () => {
     bookingFindOneAndUpdate.mockResolvedValue({ status: "Cancelled" });
     await changeBookingStatus("JT-X", "Cancelled");
     expect(flightUpdateOne).toHaveBeenCalledWith({ _id: "f1" }, { $inc: { availableSeats: 2 } });
+  });
+
+  it("releases seats by flightNo when cancelling a legacy booking without flightId", async () => {
+    bookingFindOne.mockResolvedValue({ _id: "b2", status: "Confirmed", flightNo: "JT-204", passengers: 3 });
+    bookingFindOneAndUpdate.mockResolvedValue({ status: "Cancelled" });
+    await changeBookingStatus("JT-LEGACY", "Cancelled");
+    expect(flightUpdateOne).toHaveBeenCalledWith({ flightNo: "JT-204" }, { $inc: { availableSeats: 3 } });
   });
 
   it("rejects invalid transitions and does not touch seats", async () => {
@@ -168,7 +199,7 @@ describe("markBookingPaid", () => {
       status: { $ne: "Cancelled" },
       paymentStatus: { $ne: "Paid" },
     });
-    expect(update).toMatchObject({ paymentStatus: "Paid" });
+    expect(update).toMatchObject({ $set: { paymentStatus: "Paid" } });
   });
 
   it("refuses a cancelled booking and a double payment", async () => {
@@ -179,5 +210,127 @@ describe("markBookingPaid", () => {
     await expect(markBookingPaid("JT-X")).rejects.toMatchObject({ code: "ALREADY_PAID" });
     bookingFindOne.mockResolvedValueOnce(null);
     await expect(markBookingPaid("JT-X")).rejects.toMatchObject({ code: "BOOKING_NOT_FOUND" });
+  });
+});
+
+describe("fare bundles, seat locking & check-in", () => {
+  it("computes itemized all-in breakdown and respects tier seat inclusions", () => {
+    const lite = computeFareBreakdown({
+      unitPrice: 5000,
+      passengers: 2,
+      fareTier: "Lite",
+      cabin: "Economy",
+      selectedSeats: ["10A", "12B"], // 1 extra-legroom (450) + 1 standard (180)
+    });
+    expect(lite.baseFare + lite.taxesAndFees).toBe(10000);
+    expect(lite.bundleFee).toBe(0);
+    expect(lite.seatFee).toBe(630);
+    expect(lite.total).toBe(10630);
+
+    const standard = computeFareBreakdown({
+      unitPrice: 5000,
+      passengers: 2,
+      fareTier: "Standard",
+      cabin: "Economy",
+      selectedSeats: ["10A", "12B"], // standard seat included, extra legroom still 450
+    });
+    expect(standard.bundleFee).toBe(1700);
+    expect(standard.seatFee).toBe(450);
+
+    const flex = computeFareBreakdown({
+      unitPrice: 5000,
+      passengers: 2,
+      fareTier: "Flex",
+      cabin: "Economy",
+      selectedSeats: ["10A", "12B"], // all seats included
+    });
+    expect(flex.bundleFee).toBe(3900);
+    expect(flex.seatFee).toBe(0);
+  });
+
+  it("atomically locks physical seats and rejects taken seats with 409 SEAT_TAKEN", async () => {
+    flightFindOneAndUpdate.mockResolvedValueOnce(flight);
+    bookingCreate.mockImplementationOnce(async (d) => d);
+    const { booking } = await createBooking({ ...input, selectedSeats: ["12A", "12B"] });
+    expect(flightFindOneAndUpdate.mock.calls[0][0]).toMatchObject({
+      occupiedSeats: { $nin: ["12A", "12B"] },
+    });
+    expect(flightFindOneAndUpdate.mock.calls[0][1]).toMatchObject({
+      $addToSet: { occupiedSeats: { $each: ["12A", "12B"] } },
+    });
+    expect(booking.selectedSeats).toEqual(["12A", "12B"]);
+
+    flightFindOneAndUpdate.mockResolvedValueOnce(null);
+    flightFindOne.mockResolvedValueOnce({
+      status: "Scheduled",
+      availableSeats: 20,
+      occupiedSeats: ["12A"],
+    });
+    await expect(
+      createBooking({ ...input, selectedSeats: ["12A", "12B"] })
+    ).rejects.toMatchObject({ status: 409, code: "SEAT_TAKEN" });
+  });
+
+  it("releases physical seats from occupiedSeats on cancellation", async () => {
+    bookingFindOne.mockResolvedValueOnce({
+      _id: "b9",
+      status: "Confirmed",
+      flightId: "f1",
+      passengers: 2,
+      selectedSeats: ["12A", "12B"],
+    });
+    bookingFindOneAndUpdate.mockResolvedValueOnce({ status: "Cancelled" });
+    await changeBookingStatus("JT-SEATS", "Cancelled");
+    expect(flightUpdateOne).toHaveBeenCalledWith(
+      { _id: "f1" },
+      { $inc: { availableSeats: 2 }, $pull: { occupiedSeats: { $in: ["12A", "12B"] } } }
+    );
+  });
+
+  it("checks in a confirmed paid booking and blocks unpaid bookings", async () => {
+    bookingFindOne.mockResolvedValueOnce({
+      _id: "b10",
+      status: "Confirmed",
+      paymentStatus: "Pay later",
+    });
+    await expect(checkInBooking("JT-UNPAID", "a@b.co")).rejects.toMatchObject({
+      status: 409,
+      code: "PAYMENT_REQUIRED",
+    });
+
+    bookingFindOne.mockResolvedValueOnce({
+      _id: "b11",
+      bookingReference: "JT-PAID1",
+      flightNo: "JT-204",
+      flightId: "f1",
+      route: "MNL → NRT",
+      departureTime: "08:00",
+      classType: "Economy",
+      fareTier: "Standard",
+      passengers: 2,
+      selectedSeats: ["12A", "12B"],
+      status: "Confirmed",
+      paymentStatus: "Paid",
+    });
+    bookingFindOneAndUpdate.mockResolvedValueOnce({
+      bookingReference: "JT-PAID1",
+      checkedInAt: new Date(),
+      boardingGate: "T3 · B4",
+      boardingGroup: "Group 2",
+      selectedSeats: ["12A", "12B"],
+    });
+    const res = await checkInBooking("JT-PAID1", "a@b.co");
+    expect(res.alreadyCheckedIn).toBe(false);
+    expect(res.booking.boardingGroup).toBe("Group 2");
+  });
+
+  it("builds cabin layouts, auto-assigns contiguous seats, and computes boarding time", () => {
+    const eco = buildCabinLayout("Economy");
+    expect(eco.seats.length).toBeGreaterThan(80);
+    const assigned = autoAssignSeats("Economy", ["12A", "12B"], 2);
+    expect(assigned).toHaveLength(2);
+    expect(assigned).not.toContain("12A");
+    expect(computeBoardingTime("08:00")).toBe("07:15");
+    expect(computeBoardingTime("00:20")).toBe("23:35");
   });
 });

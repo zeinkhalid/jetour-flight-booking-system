@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { PAYMENT_METHODS } from "@/lib/bookings/payment";
+import { FARE_TIERS } from "@/lib/bookings/pricing";
 
 export const SEAT_PREFERENCES = [
   "Window seat",
@@ -16,6 +17,12 @@ const personName = z
   .trim()
   .min(2, "Enter the passenger's full name")
   .max(120);
+
+const seatCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^\d{1,2}[A-K]$/, "Invalid seat code");
 
 export const bookingInputSchema = z
   .object({
@@ -36,8 +43,12 @@ export const bookingInputSchema = z
     /** Names of the other travellers: exactly passengers - 1 of them. */
     additionalPassengers: z.array(personName).max(MAX_PASSENGERS - 1).default([]),
     seatPreference: z.enum(SEAT_PREFERENCES).default("Window seat"),
+    /** Optional fare bundle upgrade (server computes authoritative price). */
+    fareTier: z.enum(FARE_TIERS).default("Lite"),
+    /** Optional specific cabin seats (either empty or exactly one unique seat per passenger). */
+    selectedSeats: z.array(seatCode).max(MAX_PASSENGERS).default([]),
     specialRequest: z.string().trim().max(500).default(""),
-    /** Mock payment method. The server derives the payment status from it. */
+    /** Payment method. The server derives the payment status from it. */
     paymentMethod: z.enum(PAYMENT_METHODS).default("Airport counter"),
     /** Client-generated UUID so retries/double-clicks never double-book. */
     idempotencyKey: z.string().trim().min(16).max(64).optional(),
@@ -48,6 +59,20 @@ export const bookingInputSchema = z
         code: "custom",
         path: ["additionalPassengers"],
         message: `Enter names for all ${v.passengers} passengers.`,
+      });
+    }
+    if (v.selectedSeats.length > 0 && v.selectedSeats.length !== v.passengers) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["selectedSeats"],
+        message: `Select ${v.passengers} seat${v.passengers === 1 ? "" : "s"}, or leave seats unselected for free check-in assignment.`,
+      });
+    }
+    if (new Set(v.selectedSeats).size !== v.selectedSeats.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["selectedSeats"],
+        message: "Each passenger must have a distinct seat.",
       });
     }
   });
