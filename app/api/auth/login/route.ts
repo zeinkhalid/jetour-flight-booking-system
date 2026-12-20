@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { ApiError, handleError, ok, readJsonBody } from "@/lib/api/response";
@@ -12,8 +13,9 @@ import {
   createUserSessionToken,
   getSecret,
 } from "@/lib/auth/session";
+import { sendSignInAlert } from "@/lib/email/mailer";
 import { connectDB } from "@/lib/mongodb";
-import { enforceRateLimit } from "@/lib/rateLimit";
+import { enforceRateLimit, getClientIp } from "@/lib/rateLimit";
 import User from "@/models/User";
 
 const schema = z.object({
@@ -59,6 +61,17 @@ export async function POST(request: Request) {
         secret
       );
       (await cookies()).set(USER_SESSION_COOKIE, token, cookieOpts);
+      const ip = getClientIp(request);
+      const userAgent = request.headers.get("user-agent");
+      after(() =>
+        sendSignInAlert({
+          fullName: user.fullName,
+          email: user.email,
+          ip,
+          userAgent,
+          portal: "Jetour Operations",
+        })
+      );
       return ok(null, 200, "Signed in to operations console.");
     }
 

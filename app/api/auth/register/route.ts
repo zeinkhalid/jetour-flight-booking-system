@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { ApiError, handleError, ok, readJsonBody } from "@/lib/api/response";
@@ -9,6 +10,7 @@ import {
   createUserSessionToken,
   getSecret,
 } from "@/lib/auth/session";
+import { sendWelcomeEmail } from "@/lib/email/mailer";
 import { connectDB } from "@/lib/mongodb";
 import { enforceRateLimit } from "@/lib/rateLimit";
 import User from "@/models/User";
@@ -74,6 +76,13 @@ export async function POST(request: Request) {
       path: "/",
       maxAge: USER_SESSION_TTL_SECONDS,
     });
+
+    after(() =>
+      sendWelcomeEmail({
+        fullName: user.fullName,
+        email: user.email,
+      })
+    );
 
     return ok(
       {

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { ApiError, handleError, ok, readJsonBody } from "@/lib/api/response";
@@ -11,8 +12,9 @@ import {
   getSecret,
   type SessionRole,
 } from "@/lib/auth/session";
+import { sendSignInAlert } from "@/lib/email/mailer";
 import { connectDB } from "@/lib/mongodb";
-import { enforceRateLimit } from "@/lib/rateLimit";
+import { enforceRateLimit, getClientIp } from "@/lib/rateLimit";
 import User from "@/models/User";
 
 const signinSchema = z.object({
@@ -56,6 +58,18 @@ export async function POST(request: Request) {
       path: "/",
       maxAge: role === "admin" ? SESSION_TTL_SECONDS : USER_SESSION_TTL_SECONDS,
     });
+
+    const ip = getClientIp(request);
+    const userAgent = request.headers.get("user-agent");
+    after(() =>
+      sendSignInAlert({
+        fullName: user.fullName,
+        email: user.email,
+        ip,
+        userAgent,
+        portal: role === "admin" ? "Jetour Operations" : "Jetour",
+      })
+    );
 
     return ok(
       {
