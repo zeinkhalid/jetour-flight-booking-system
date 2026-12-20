@@ -27,9 +27,9 @@ export default function AdminNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative inline-flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/8 hover:text-foreground",
+              "relative inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
               active &&
-                "bg-white/10 text-foreground shadow-[inset_0_0_0_1px_oklch(1_0_0/0.08)] before:absolute before:inset-y-2 before:-left-1 before:hidden before:w-0.5 before:rounded-full before:bg-brand lg:before:block"
+                "bg-muted text-foreground ring-1 ring-border before:absolute before:inset-y-2 before:-left-1 before:hidden before:w-0.5 before:rounded-full before:bg-brand-ink lg:before:block"
             )}
           >
             <Icon className={cn("size-4", active && "text-brand-ink")} aria-hidden />

@@ -73,7 +73,7 @@ export default async function FlightsPage({ searchParams }: PageProps) {
         <Container className="space-y-6">
           <NlSearchBar />
           {/* Mobile: collapsed summary so results are visible without scrolling. */}
-          <details className="group rounded-[1.75rem] border border-border bg-card shadow-card lg:hidden">
+          <details className="group rounded-xl border border-border bg-card shadow-card lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 truncate">
                 <span className="font-medium">{routeTitle}</span>
@@ -193,7 +193,7 @@ export default async function FlightsPage({ searchParams }: PageProps) {
               {process.env.NODE_ENV !== "production" ? (
                 <pre
                   data-testid="dev-error-detail"
-                  className="mx-auto mt-6 max-w-2xl overflow-x-auto whitespace-pre-wrap rounded-xl bg-black/40 p-4 text-left text-xs text-danger-ink"
+                  className="mx-auto mt-6 max-w-2xl overflow-x-auto whitespace-pre-wrap rounded-lg border border-border bg-muted p-4 text-left text-xs text-danger-ink"
                 >
                   {search.detail}
                 </pre>
@@ -271,7 +271,7 @@ function Panel({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[1.75rem] border border-dashed border-border bg-card px-6 py-14 text-center">
+    <div className="rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center">
       <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-full bg-muted">
         {icon}
       </div>

@@ -51,7 +51,7 @@ export default function BookingLookup() {
   if (booking) {
     const date = normalizeDate(booking.departureDate);
     return (
-      <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 text-left" aria-live="polite">
+      <div className="rounded-xl border border-border bg-surface p-4 text-left" aria-live="polite">
         <div className="flex items-center justify-between gap-3">
           <p className="font-mono text-sm font-semibold tracking-wider">{booking.bookingReference}</p>
           <StatusBadge status={booking.status} />
@@ -71,7 +71,7 @@ export default function BookingLookup() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 text-left">
+    <form onSubmit={submit} className="space-y-3 rounded-xl border border-border bg-surface p-4 text-left">
       <p className="text-sm text-muted-foreground">Enter both to look up your booking. Your details are looked up directly and are never shared with the assistant.</p>
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-ref`}>Booking reference</Label>

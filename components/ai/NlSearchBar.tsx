@@ -75,7 +75,7 @@ export default function NlSearchBar({ className }: { className?: string }) {
   return (
     <section
       aria-label="Describe your trip"
-      className={cn("rounded-[1.75rem] border border-white/10 bg-card p-4 shadow-card sm:p-5", className)}
+      className={cn("rounded-xl border border-border bg-card p-4 shadow-card sm:p-5", className)}
     >
       <form
         onSubmit={(e) => {
@@ -110,7 +110,7 @@ export default function NlSearchBar({ className }: { className?: string }) {
                 setQuery(ex);
                 void interpret(ex);
               }}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+              className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {ex}
             </button>
@@ -120,7 +120,7 @@ export default function NlSearchBar({ className }: { className?: string }) {
 
       <div aria-live="polite">
         {error ? (
-          <p role="alert" className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3.5 text-sm text-muted-foreground">
+          <p role="alert" className="mt-4 rounded-xl border border-border bg-surface p-3.5 text-sm text-muted-foreground">
             {error.message} You can still use the search form below.
           </p>
         ) : null}

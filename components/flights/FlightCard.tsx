@@ -24,7 +24,7 @@ export default function FlightCard({
   return (
     <article
       aria-label={`${flight.airline} ${flight.flightNo}, ${flight.origin} to ${flight.destination}`}
-      className="grid overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-card transition-shadow hover:shadow-pop md:grid-cols-[1fr_15rem]"
+      className="grid overflow-hidden rounded-xl border border-border bg-card shadow-card transition-shadow hover:shadow-pop md:grid-cols-[1fr_15rem]"
     >
       <div className="p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">

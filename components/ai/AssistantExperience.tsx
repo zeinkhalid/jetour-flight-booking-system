@@ -21,7 +21,7 @@ export default function AssistantExperience({ initialTab, initialQuery }: { init
 
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Assistant mode" className="inline-flex gap-1 rounded-full bg-muted p-1">
+      <div role="tablist" aria-label="Assistant mode" className="inline-flex gap-1 rounded-lg bg-muted p-1">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -32,7 +32,7 @@ export default function AssistantExperience({ initialTab, initialQuery }: { init
             type="button"
             onClick={() => setTab(t.id)}
             className={cn(
-              "rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors",
+              "rounded-md px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors",
               tab === t.id && "bg-card text-foreground shadow-xs"
             )}
           >
@@ -46,7 +46,7 @@ export default function AssistantExperience({ initialTab, initialQuery }: { init
           role="tabpanel"
           id="panel-ask"
           aria-labelledby="tab-ask"
-          className="flex h-[min(42rem,calc(100dvh-16rem))] min-h-[26rem] flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-card shadow-card"
+          className="flex h-[min(42rem,calc(100dvh-16rem))] min-h-[26rem] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card"
         >
           <ChatThread
             messages={messages}
@@ -62,7 +62,7 @@ export default function AssistantExperience({ initialTab, initialQuery }: { init
                       key={s}
                       type="button"
                       onClick={() => send(s)}
-                      className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                      className="rounded-lg border border-border bg-surface px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {s}
                     </button>
@@ -71,7 +71,7 @@ export default function AssistantExperience({ initialTab, initialQuery }: { init
               </div>
             }
           />
-          <div className="border-t border-white/10 p-3 sm:p-4">
+          <div className="border-t border-border p-3 sm:p-4">
             <div className="mx-auto max-w-3xl">
               <ChatComposer busy={busy} onSend={(t) => send(t)} onStop={stop} autoFocus />
               <div className="mt-2 flex items-center justify-between px-2 text-[0.6875rem] text-muted-foreground">

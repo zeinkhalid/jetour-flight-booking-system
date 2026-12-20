@@ -74,14 +74,14 @@ export default function DepartureBoard({ flights }: { flights: Flight[] }) {
           ref={ref}
           data-live={live}
           style={FONT}
-          className="board overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#060807] shadow-pop"
+          className="board overflow-hidden rounded-xl border border-border bg-[#09090b] text-[#f5f5f3] shadow-pop"
         >
           <div className="flex items-end justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-8 sm:py-5">
             <h2 className="text-lg font-semibold uppercase tracking-[0.25em] sm:text-xl">Departures</h2>
-            <p className="text-[0.6875rem] uppercase tracking-[0.2em] text-muted-foreground">Next flights</p>
+            <p className="text-[0.6875rem] uppercase tracking-[0.2em] text-white/55">Next flights</p>
           </div>
 
-          <div className="hidden grid-cols-[9.5rem_11.5rem_1fr_5rem_8rem] gap-4 px-8 py-3 text-[0.6875rem] uppercase tracking-[0.2em] text-muted-foreground md:grid">
+          <div className="hidden grid-cols-[9.5rem_11.5rem_1fr_5rem_8rem] gap-4 px-8 py-3 text-[0.6875rem] uppercase tracking-[0.2em] text-white/55 md:grid">
             <span>Time</span>
             <span>Flight</span>
             <span>Destination</span>
@@ -94,10 +94,10 @@ export default function DepartureBoard({ flights }: { flights: Flight[] }) {
               const status = STATUS[f.status] ?? f.status.toUpperCase();
               const trouble = f.status === "Delayed" || f.status === "Cancelled";
               return (
-                <li key={f._id} className="border-t border-white/[0.07]">
+                <li key={f._id} className="border-t border-white/[0.08]">
                   <Link
-                    href={`/flights/${f.flightNo}`}
-                    className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-3 transition-colors hover:bg-white/[0.04] focus-visible:bg-white/[0.06] focus-visible:outline-none sm:px-8 md:grid-cols-[9.5rem_11.5rem_1fr_5rem_8rem]"
+                    href={`/flights/${encodeURIComponent(f.flightNo)}`}
+                    className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-3 transition-colors hover:bg-white/[0.05] focus-visible:bg-white/[0.07] focus-visible:outline-none sm:px-8 md:grid-cols-[9.5rem_11.5rem_1fr_5rem_8rem]"
                   >
                     <Flaps text={f.departureTime.replace(":", "").padEnd(4, "0").replace(/^(\d\d)(\d\d)$/, "$1:$2")} row={row} className="md:w-auto" />
                     <span className="hidden md:block">
@@ -107,15 +107,15 @@ export default function DepartureBoard({ flights }: { flights: Flight[] }) {
                       <span className="block truncate text-base font-medium uppercase tracking-wide sm:text-lg">
                         {f.destination}
                       </span>
-                      <span className="block text-[0.6875rem] uppercase tracking-[0.18em] text-muted-foreground">
+                      <span className="block text-[0.6875rem] uppercase tracking-[0.18em] text-white/55">
                         {f.originCode} → {f.destinationCode}
                         <span className="md:hidden"> · {f.flightNo} · {dayLabel(f.departureDate)}</span>
                       </span>
                     </span>
-                    <span className="hidden text-sm tabular-nums md:block">{dayLabel(f.departureDate)}</span>
+                    <span className="hidden text-sm tabular-nums text-white/80 md:block">{dayLabel(f.departureDate)}</span>
                     <span
                       className={`text-right text-xs font-semibold uppercase tracking-[0.15em] sm:text-sm ${
-                        trouble ? "text-amber-300" : "text-foreground"
+                        trouble ? "text-[#e5b869]" : "text-[#f5f5f3]"
                       }`}
                     >
                       {status}

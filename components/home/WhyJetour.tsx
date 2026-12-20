@@ -31,17 +31,23 @@ export default function WhyJetour() {
             stops.
           </p>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {REASONS.map(([title, body]) => (
+        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          {REASONS.map(([title, body], i) => (
             <li
               key={title}
-              className="rounded-[1.75rem] border border-border bg-card p-6 sm:p-8"
+              className="border-t border-border pt-6"
             >
-              <h3 className="text-title">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
+              <p
+                className="text-xs font-medium tracking-[0.18em] text-brand-ink tabular-nums"
+                style={{ fontFamily: 'var(--font-board), "Courier New", monospace' }}
+              >
+                0{i + 1}
+              </p>
+              <h3 className="text-title mt-3">{title}</h3>
+              <p className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">{body}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </Container>
     </Section>
   );

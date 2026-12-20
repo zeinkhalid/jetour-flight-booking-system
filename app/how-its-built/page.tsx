@@ -73,7 +73,7 @@ const LIMITS = [
   "Accessibility was checked with automated tools; manual screen-reader testing is still to do.",
 ] as const;
 
-const card = "rounded-[1.75rem] border border-border bg-card p-6 sm:p-8";
+const card = "rounded-xl border border-border bg-card p-6 sm:p-8";
 
 export default function HowItsBuiltPage() {
   return (
@@ -139,7 +139,7 @@ export default function HowItsBuiltPage() {
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{d.body}</p>
                   {"code" in d ? (
                     <pre
-                      className="mt-5 overflow-x-auto rounded-2xl border border-border bg-black/40 p-4 text-xs leading-5 text-foreground/85"
+                      className="mt-5 overflow-x-auto rounded-lg border border-border bg-surface p-4 text-xs leading-5 text-foreground/85"
                       style={{ fontFamily: 'var(--font-board), "Courier New", monospace' }}
                     >
                       <code>{d.code}</code>

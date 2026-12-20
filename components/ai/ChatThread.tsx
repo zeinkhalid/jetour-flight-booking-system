@@ -32,10 +32,10 @@ function Dots() {
 
 function Handoff({ reason, supportEmail }: { reason: string | null; supportEmail: string | null }) {
   const href = supportEmail
-    ? `mailto:${supportEmail}?subject=${encodeURIComponent("Jetour support request")}&body=${encodeURIComponent(reason ? `${reason}\n\n` : "")}`
+    ? `mailto:${encodeURIComponent(supportEmail)}?subject=${encodeURIComponent("Jetour support request")}&body=${encodeURIComponent(reason ? `${reason}\n\n` : "")}`
     : null;
   return (
-    <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 text-left">
+    <div className="rounded-xl border border-border bg-surface p-4 text-left">
       <p className="text-sm font-medium">Talk to a person</p>
       <p className="mt-1 text-sm text-muted-foreground">
         {href
@@ -95,7 +95,7 @@ function ActionView({ action }: { action: ClientAction }) {
 function ErrorView({ error }: { error: ChatError }) {
   const off = UNAVAILABLE_CODES.has(error.code);
   return (
-    <div role="alert" className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 text-left">
+    <div role="alert" className="rounded-xl border border-border bg-surface p-4 text-left">
       <p className="text-sm">{error.message}</p>
       {off ? (
         <details className="mt-3 text-sm">
@@ -112,7 +112,7 @@ function ErrorView({ error }: { error: ChatError }) {
       ) : null}
       {off && error.supportEmail ? (
         <Button asChild size="sm" variant="outline" className="mt-3">
-          <a href={`mailto:${error.supportEmail}`}><Mail aria-hidden /> Email support</a>
+          <a href={`mailto:${encodeURIComponent(error.supportEmail)}`}><Mail aria-hidden /> Email support</a>
         </Button>
       ) : null}
     </div>
@@ -151,7 +151,7 @@ export function ChatThread({
                   key={s}
                   type="button"
                   onClick={() => onAsk(s)}
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                  className="rounded-lg border border-border bg-surface px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   {s}
                 </button>
@@ -164,7 +164,7 @@ export function ChatThread({
       {messages.map((m, i) =>
         m.role === "user" ? (
           <div key={m.id} className="flex justify-end">
-            <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-white/10 px-3.5 py-2 text-sm">{m.content}</p>
+            <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-xl rounded-br-sm bg-muted px-3.5 py-2 text-sm">{m.content}</p>
           </div>
         ) : (
           <div key={m.id} className="space-y-3">
@@ -211,7 +211,7 @@ export function ChatComposer({
         e.preventDefault();
         submit();
       }}
-      className="flex items-end gap-2 rounded-[1.5rem] border border-white/10 bg-white/[0.06] p-2 focus-within:border-ring"
+      className="flex items-end gap-2 rounded-xl border border-input bg-background p-2 focus-within:border-ring"
     >
       <label htmlFor="ai-composer" className="sr-only">Message Jetour</label>
       <textarea

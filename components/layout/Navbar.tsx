@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Menu, Moon, ShieldCheck, Sun, User } from "lucide-react";
+import { useTheme } from "next-themes";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/Container";
@@ -15,6 +17,39 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+
+type AuthUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string;
+  role: "passenger" | "admin";
+};
+
+/** Hydration-safe dark/light mode toggle (CSS switches icons with zero layout shift). */
+export function ThemeToggle({ className, labeled = false }: { className?: string; labeled?: boolean }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size={labeled ? "sm" : "icon-sm"}
+      aria-label="Toggle color theme"
+      title="Switch between dark and light mode"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className={cn("text-muted-foreground hover:text-foreground", className)}
+    >
+      <Sun aria-hidden className="hidden size-4 dark:block" />
+      <Moon aria-hidden className="block size-4 dark:hidden" />
+      {labeled ? (
+        <>
+          <span className="hidden dark:inline">Light mode</span>
+          <span className="inline dark:hidden">Dark mode</span>
+        </>
+      ) : null}
+    </Button>
+  );
+}
 
 type NavLink = {
   href: string;
@@ -32,21 +67,47 @@ const EXPLORE: NavLink[] = [
   { href: "/#faq", label: "FAQ", hint: "Payments, changes and cancellations", wide: true },
 ];
 const ACCOUNT: NavLink[] = [
-  { href: "/my-bookings", label: "Manage booking", hint: "Look up or cancel with your reference" },
-  { href: "/admin/login", label: "Admin", hint: "Staff sign-in for flights and bookings", wide: true },
+  { href: "/my-bookings", label: "Manage booking", hint: "Look up, check in, or cancel a trip" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
 
-  // Nearly clear over the hero, then a firmer glass once content scrolls beneath it.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadUser = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (active) setUser(j?.data?.user ?? null);
+        })
+        .catch(() => undefined);
+    };
+    loadUser();
+    window.addEventListener("jetour:auth", loadUser);
+    return () => {
+      active = false;
+      window.removeEventListener("jetour:auth", loadUser);
+    };
+  }, [pathname]);
+
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    setUser(null);
+    window.dispatchEvent(new Event("jetour:auth"));
+    toast.success("Signed out.");
+    router.refresh();
+  }
 
   // The admin console has its own chrome.
   if (pathname.startsWith("/admin")) return null;
@@ -74,10 +135,10 @@ export default function Navbar() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300",
+        "fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200",
         scrolled
-          ? "border-white/12 bg-black/65 shadow-card"
-          : "border-white/8 bg-black/25"
+          ? "border-border bg-background/90 shadow-xs"
+          : "border-border/70 bg-background/75"
       )}
     >
       <Container className="flex h-16 items-center">
@@ -89,17 +150,50 @@ export default function Navbar() {
           Jetour
         </Link>
 
-        <span aria-hidden className="mx-6 hidden h-5 w-px bg-white/15 md:block" />
+        <span aria-hidden className="mx-6 hidden h-4 w-px bg-border md:block" />
 
         <nav aria-label="Main" className="hidden h-full md:flex">
           {EXPLORE.map((l) => barLink(l))}
         </nav>
 
-        <div className="ml-auto flex h-full items-center">
+        <div className="ml-auto flex h-full items-center gap-1">
           <nav aria-label="Account" className="hidden h-full md:flex">
             {ACCOUNT.map((l) => barLink(l, true))}
           </nav>
-          <Button asChild variant="brand" size="sm" className="ml-3 hidden md:inline-flex">
+          <ThemeToggle className="ml-1" />
+          {user ? (
+            <div className="ml-1 hidden items-center gap-1.5 md:flex">
+              {user.role === "admin" ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/admin">
+                    <ShieldCheck aria-hidden className="size-3.5 text-brand-ink" />
+                    Ops
+                  </Link>
+                </Button>
+              ) : null}
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/my-bookings">
+                  <User aria-hidden className="size-3.5" />
+                  {user.fullName.split(" ")[0]}
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={signOut}
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut aria-hidden className="size-4" />
+              </Button>
+            </div>
+          ) : (
+            <Button asChild variant="outline" size="sm" className="ml-1 hidden md:inline-flex">
+              <Link href="/login">Sign in</Link>
+            </Button>
+          )}
+          <Button asChild variant="brand" size="sm" className="ml-1.5 hidden md:inline-flex">
             <Link href="/flights">Book a flight</Link>
           </Button>
 
@@ -113,7 +207,9 @@ export default function Navbar() {
               <SheetTitle className="px-6 pt-6 text-2xl font-semibold tracking-[-0.04em]">
                 Jetour
               </SheetTitle>
-              <p className="px-6 text-sm text-muted-foreground">Book. Fly. Explore.</p>
+              <p className="px-6 text-sm text-muted-foreground">
+                {user ? `Signed in as ${user.fullName}` : "Global Airline Booking"}
+              </p>
               <nav aria-label="Mobile" className="flex flex-col p-4">
                 {[
                   ["Explore", EXPLORE],
@@ -129,7 +225,7 @@ export default function Navbar() {
                           href={l.href}
                           aria-current={isActive(l.href) ? "page" : undefined}
                           className={cn(
-                            "block rounded-2xl px-3 py-2.5 transition-colors hover:bg-muted",
+                            "block rounded-lg px-3 py-2.5 transition-colors hover:bg-muted",
                             isActive(l.href) && "bg-muted"
                           )}
                         >
@@ -144,8 +240,44 @@ export default function Navbar() {
                     ))}
                   </div>
                 ))}
+                <div className="mt-4 space-y-2 border-t border-border pt-4">
+                  <ThemeToggle labeled className="w-full justify-start" />
+                  {user ? (
+                    <>
+                      {user.role === "admin" ? (
+                        <SheetClose asChild>
+                          <Button asChild variant="outline" size="sm" className="w-full justify-start">
+                            <Link href="/admin">
+                              <ShieldCheck aria-hidden className="size-4 text-brand-ink" />
+                              Operations Console
+                            </Link>
+                          </Button>
+                        </SheetClose>
+                      ) : null}
+                      <SheetClose asChild>
+                        <Button type="button" variant="ghost" size="sm" onClick={signOut} className="w-full justify-start">
+                          <LogOut aria-hidden className="size-4" />
+                          Sign out
+                        </Button>
+                      </SheetClose>
+                    </>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <SheetClose asChild>
+                        <Button asChild variant="outline" size="sm">
+                          <Link href="/login">Sign in</Link>
+                        </Button>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Button asChild variant="secondary" size="sm">
+                          <Link href="/register">Register</Link>
+                        </Button>
+                      </SheetClose>
+                    </div>
+                  )}
+                </div>
                 <SheetClose asChild>
-                  <Button asChild variant="brand" size="lg" className="mt-5">
+                  <Button asChild variant="brand" size="lg" className="mt-4">
                     <Link href="/flights">Book a flight</Link>
                   </Button>
                 </SheetClose>

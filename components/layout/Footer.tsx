@@ -22,10 +22,11 @@ const COLUMNS = [
     ],
   },
   {
-    title: "Your booking",
+    title: "Your account",
     links: [
       { label: "Manage booking", href: "/my-bookings" },
-      { label: "Admin sign-in", href: "/admin/login" },
+      { label: "Sign in", href: "/login" },
+      { label: "Create account", href: "/register" },
     ],
   },
 ];
@@ -35,7 +36,7 @@ const linkClass =
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-black/40 text-foreground backdrop-blur-xl">
+    <footer className="relative overflow-hidden border-t border-border bg-surface text-foreground">
       <Container className="relative z-10 pt-14 sm:pt-16">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           <div className="max-w-sm">
@@ -92,42 +93,26 @@ export default function Footer() {
           </nav>
         </div>
 
-        {/* Creator credit: the "flex" strip for people who open the site from a portfolio. */}
-        <div className="mt-14 flex flex-col gap-5 rounded-[1.75rem] border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div>
-            <p className="text-eyebrow text-brand-ink">Designed &amp; built by</p>
-            <p className="text-title mt-2">{CREATOR.name}</p>
-            <p className="mt-1 text-sm text-foreground/65">
-              UI/UX design, frontend and backend. Next.js, TypeScript, MongoDB.
-            </p>
+        <div className="mt-12 flex flex-col gap-3 border-t border-border py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Jetour Airways · Engineered by {CREATOR.name}.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/how-its-built" className="transition-colors hover:text-foreground">
+              Architecture
+            </Link>
+            <a href={CREATOR.github} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">
+              GitHub
+            </a>
+            <a href={CREATOR.linkedin} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">
+              LinkedIn
+            </a>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild variant="default" size="sm">
-              <Link href="/how-its-built">How it&apos;s built</Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <a href={CREATOR.linkedin} target="_blank" rel="noopener noreferrer">
-                LinkedIn
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <a href={CREATOR.github} target="_blank" rel="noopener noreferrer">
-                GitHub
-              </a>
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-8 flex flex-col gap-2 border-t border-white/10 py-6 text-sm text-foreground/55 sm:flex-row sm:justify-between">
-          <p>© 2026 Zein Khalid Bulaclac. All rights reserved.</p>
-          <p>Demo project: sample flights and fares. Payments are simulated.</p>
         </div>
       </Container>
 
       {/* Oversized wordmark, cropped by the bottom edge and faded out. */}
       <div
         aria-hidden
-        className="pointer-events-none relative -mb-[0.1em] mt-4 select-none text-center text-[clamp(5rem,23vw,20rem)] font-semibold leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_oklch(1_0_0/0.22)] [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)]"
+        className="pointer-events-none relative -mb-[0.1em] mt-4 select-none text-center text-[clamp(5rem,23vw,20rem)] font-semibold leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_color-mix(in_oklch,var(--foreground)_18%,transparent)] [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)]"
       >
         Jetour
       </div>

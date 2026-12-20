@@ -5,16 +5,19 @@ import { Container, Section } from "@/components/layout/Container";
 
 const CABINS = [
   {
+    code: "CLASS Y",
     name: "Economy",
     baggage: "15–20kg",
     blurb: "Everything you need at the lowest fare, with a checked bag included.",
   },
   {
+    code: "CLASS W",
     name: "Premium Economy",
     baggage: "30kg",
     blurb: "More baggage and a calmer evening departure for a little extra.",
   },
   {
+    code: "CLASS J",
     name: "Business",
     baggage: "40kg",
     blurb: "Our top cabin on long-haul routes, with the largest baggage allowance.",
@@ -34,19 +37,27 @@ export default function Cabins() {
             <li key={c.name}>
               <Link
                 href={`/flights?cabin=${encodeURIComponent(c.name)}`}
-                className="group flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 transition-colors hover:border-white/25 sm:p-8"
+                className="group flex h-full flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-foreground/30 sm:p-8"
               >
                 <div className="flex items-start justify-between">
-                  <h3 className="text-title">{c.name}</h3>
+                  <div>
+                    <p
+                      className="mb-2 text-[0.6875rem] uppercase tracking-[0.18em] text-brand-ink"
+                      style={{ fontFamily: 'var(--font-board), "Courier New", monospace' }}
+                    >
+                      {c.code}
+                    </p>
+                    <h3 className="text-title">{c.name}</h3>
+                  </div>
                   <ArrowUpRight
-                    className="size-5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="size-5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
                     aria-hidden
                   />
                 </div>
-                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{c.blurb}</p>
-                <p className="mt-6 border-t border-border pt-4 text-sm">
-                  <span className="text-muted-foreground">Checked baggage </span>
-                  <span className="font-medium">{c.baggage}</span>
+                <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">{c.blurb}</p>
+                <p className="mt-6 flex items-center justify-between border-t border-border pt-4 text-sm">
+                  <span className="text-muted-foreground">Checked baggage</span>
+                  <span className="font-medium tabular-nums">{c.baggage}</span>
                 </p>
               </Link>
             </li>

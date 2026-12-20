@@ -79,7 +79,7 @@ export default function PlannerView({ initialQuery = "" }: { initialQuery?: stri
           maxLength={400}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="e.g. Plan a 3-day trip to Cebu under ₱8,000"
-          className="h-12 min-w-0 flex-1 rounded-full border border-input bg-white/10 px-5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 md:text-sm"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-4 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 md:text-sm"
         />
         <Button type="submit" variant="brand" size="lg" disabled={busy || query.trim().length < 3}>
           {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
@@ -97,7 +97,7 @@ export default function PlannerView({ initialQuery = "" }: { initialQuery?: stri
                 setQuery(p);
                 void run(p);
               }}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+              className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {p}
             </button>
@@ -108,7 +108,7 @@ export default function PlannerView({ initialQuery = "" }: { initialQuery?: stri
       <div aria-live="polite" className="space-y-5">
         {busy ? <p className="text-sm text-muted-foreground">Checking Jetour&apos;s routes and fares…</p> : null}
         {error ? (
-          <p role="alert" className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
+          <p role="alert" className="rounded-xl border border-border bg-surface p-4 text-sm">
             {error.message}
             {UNAVAILABLE_CODES.has(error.code) ? (
               <>
@@ -121,7 +121,7 @@ export default function PlannerView({ initialQuery = "" }: { initialQuery?: stri
 
         {plan ? (
           <>
-            <p className="flex items-start gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-muted-foreground">
+            <p className="flex items-start gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted-foreground">
               <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
               These are suggestions, not reservations. Flights and fares come from Jetour&apos;s records; itinerary ideas are general and not verified by Jetour. Nothing is booked until you confirm a flight.
             </p>
@@ -133,7 +133,7 @@ export default function PlannerView({ initialQuery = "" }: { initialQuery?: stri
 
             <div className="grid gap-4 lg:grid-cols-2">
               {plan.destinations.map((d) => (
-                <article key={d.code} className="rounded-[1.75rem] border border-white/10 bg-card p-5 shadow-card">
+                <article key={d.code} className="rounded-xl border border-border bg-card p-5 shadow-card">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-title">{d.city}</h3>
@@ -146,7 +146,7 @@ export default function PlannerView({ initialQuery = "" }: { initialQuery?: stri
                   </div>
                   <p className="mt-3 text-sm leading-6">{d.why}</p>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+                  <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface p-3.5">
                     <FlightLine label="Outbound" f={d.outbound} />
                     {d.inbound ? <FlightLine label="Return" f={d.inbound} /> : <p className="self-center text-xs text-muted-foreground">No return flight found.</p>}
                   </div>

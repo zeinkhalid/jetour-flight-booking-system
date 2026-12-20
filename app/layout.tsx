@@ -40,8 +40,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#050706" },
-    { media: "(prefers-color-scheme: dark)", color: "#050706" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f5f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
 };
 
@@ -51,16 +51,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${board.variable}`} suppressHydrationWarning>
+    <html lang="en" className={board.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: splashScript }} />
         <SplashScreen />
-        {/* The site is dark-only (the original Jetour look). */}
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
-          forcedTheme="dark"
           enableSystem={false}
+          disableTransitionOnChange
         >
           <a
             href="#main-content"

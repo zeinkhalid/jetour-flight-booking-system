@@ -107,13 +107,13 @@ export default function AssistantFab() {
           {showNudge ? (
             <div
               key={nudge}
-              className="relative mb-1 max-w-[min(15rem,calc(100vw-7rem))] rounded-2xl rounded-br-sm border border-white/15 bg-popover py-3 pl-4 pr-9 text-sm shadow-pop animate-in fade-in slide-in-from-right-3 duration-300"
+              className="relative mb-1 max-w-[min(15rem,calc(100vw-7rem))] rounded-xl rounded-br-sm border border-border bg-popover py-3 pl-4 pr-9 text-sm shadow-pop animate-in fade-in slide-in-from-right-3 duration-300"
             >
               <button
                 type="button"
                 onClick={dismissNudge}
                 aria-label="Dismiss"
-                className="absolute right-1.5 top-1.5 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                className="absolute right-1.5 top-1.5 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <X aria-hidden className="size-3.5" />
               </button>
@@ -128,7 +128,7 @@ export default function AssistantFab() {
             type="button"
             onClick={openChat}
             aria-label="Chat with Jetour AI"
-            className="flex h-12 shrink-0 items-center rounded-full border border-white/20 bg-white/10 px-5 text-sm font-semibold tracking-tight shadow-pop outline-none backdrop-blur-xl transition-[background-color,border-color,transform] hover:border-white/35 hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-ring/60 active:scale-95 animate-in fade-in zoom-in-95 duration-300"
+            className="flex h-11 shrink-0 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold tracking-tight text-foreground shadow-pop outline-none transition-[background-color,border-color,transform] hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 animate-in fade-in zoom-in-95 duration-300"
           >
             Jetour AI
           </button>
@@ -140,15 +140,15 @@ export default function AssistantFab() {
           role="dialog"
           aria-label="Jetour assistant"
           className={cn(
-            "fixed z-[70] flex flex-col overflow-hidden border border-white/10 bg-card shadow-pop backdrop-blur-xl",
-            "inset-x-0 bottom-0 h-[min(85dvh,44rem)] rounded-t-[1.75rem]",
-            "sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(38rem,calc(100dvh-2.5rem))] sm:w-[25rem] sm:rounded-[1.75rem]",
+            "fixed z-[70] flex flex-col overflow-hidden border border-border bg-card shadow-pop",
+            "inset-x-0 bottom-0 h-[min(85dvh,44rem)] rounded-t-2xl",
+            "sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(38rem,calc(100dvh-2.5rem))] sm:w-[25rem] sm:rounded-xl",
             "animate-in fade-in slide-in-from-bottom-3 duration-200"
           )}
         >
-          <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-brand-soft px-4 py-3">
+          <header className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <Avatar className="size-10" />
+              <Avatar className="size-9" />
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold leading-tight">Jetour AI</h2>
                 <p className="truncate text-xs text-muted-foreground">Flights, bookings and trip ideas</p>
@@ -156,14 +156,14 @@ export default function AssistantFab() {
             </div>
             <div className="flex items-center gap-1">
               {messages.length ? (
-                <button type="button" onClick={reset} aria-label="Start a new conversation" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground">
+                <button type="button" onClick={reset} aria-label="Start a new conversation" className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                   <RotateCcw aria-hidden className="size-4" />
                 </button>
               ) : null}
-              <Link href="/assistant" onClick={() => setOpen(false)} aria-label="Open the full assistant page" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground">
+              <Link href="/assistant" onClick={() => setOpen(false)} aria-label="Open the full assistant page" className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                 <Maximize2 aria-hidden className="size-4" />
               </Link>
-              <button type="button" onClick={close} aria-label="Close the assistant" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground">
+              <button type="button" onClick={close} aria-label="Close the assistant" className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                 <X aria-hidden className="size-4" />
               </button>
             </div>
@@ -171,7 +171,7 @@ export default function AssistantFab() {
 
           <ChatThread messages={messages} busy={busy} onAsk={ask} className="flex-1 px-4 py-4" />
 
-          <div className="border-t border-white/10 p-3">
+          <div className="border-t border-border p-3">
             <ChatComposer busy={busy} onSend={ask} onStop={stop} autoFocus />
             <p className="mt-2 px-2 text-center text-[0.6875rem] text-muted-foreground">
               The assistant can make mistakes. Fares and availability always come from Jetour&apos;s flight records.

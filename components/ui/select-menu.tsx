@@ -88,7 +88,7 @@ export function SelectMenu({
           aria-invalid={aria["aria-invalid"]}
           aria-describedby={aria["aria-describedby"]}
           className={cn(
-            "flex h-12 w-full min-w-0 items-center justify-between gap-3 rounded-full border border-input bg-white/10 px-5 text-left text-base shadow-xs outline-none transition-colors hover:bg-white/15 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm",
+            "flex h-11 w-full min-w-0 items-center justify-between gap-3 rounded-lg border border-input bg-background px-3.5 text-left text-base shadow-xs outline-none transition-colors hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm",
             className
           )}
         >
@@ -108,7 +108,7 @@ export function SelectMenu({
           sideOffset={8}
           collisionPadding={12}
           onOpenAutoFocus={onOpenAutoFocus}
-          className="z-[100] w-(--radix-popover-trigger-width) min-w-48 rounded-[1.75rem] border border-border bg-popover p-2 text-popover-foreground shadow-pop outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-[100] w-(--radix-popover-trigger-width) min-w-48 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-pop outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <div
             ref={list}
@@ -127,8 +127,8 @@ export function SelectMenu({
                   aria-selected={isSelected}
                   onClick={() => pick(o.value)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-full px-4 py-2.5 text-left text-sm outline-none transition-colors hover:bg-white/10 focus-visible:bg-white/10",
-                    isSelected && "bg-white/10 font-medium"
+                    "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted",
+                    isSelected && "bg-muted font-medium"
                   )}
                 >
                   <span className="truncate">{o.label}</span>

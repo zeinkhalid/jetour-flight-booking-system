@@ -131,10 +131,10 @@ export function DatePicker({
           id={id}
           type="button"
           disabled={disabled}
-          aria-invalid={aria["aria-invalid"]}
+          data-invalid={aria["aria-invalid"] ? "" : undefined}
           aria-describedby={aria["aria-describedby"]}
           className={cn(
-            "flex h-12 w-full min-w-0 items-center justify-between gap-3 rounded-full border border-input bg-white/10 px-5 text-left text-base shadow-xs outline-none transition-colors hover:bg-white/15 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm",
+            "flex h-11 w-full min-w-0 items-center justify-between gap-3 rounded-lg border border-input bg-background px-3.5 text-left text-base shadow-xs outline-none transition-colors hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 data-[invalid]:border-destructive data-[invalid]:ring-3 data-[invalid]:ring-destructive/20 md:text-sm",
             className
           )}
         >
@@ -151,7 +151,7 @@ export function DatePicker({
           sideOffset={8}
           collisionPadding={12}
           aria-label="Choose a date"
-          className="z-[100] w-[min(20rem,calc(100vw-1.5rem))] rounded-[1.75rem] border border-border bg-popover p-4 text-popover-foreground shadow-pop outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-[100] w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-pop outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <div className="mb-3 flex items-center justify-between">
             <button
@@ -159,7 +159,7 @@ export function DatePicker({
               onClick={() => shift(-1)}
               disabled={prevDisabled}
               aria-label="Previous month"
-              className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+              className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
             >
               <ChevronLeft aria-hidden className="size-4" />
             </button>
@@ -170,7 +170,7 @@ export function DatePicker({
               type="button"
               onClick={() => shift(1)}
               aria-label="Next month"
-              className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+              className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <ChevronRight aria-hidden className="size-4" />
             </button>
@@ -204,10 +204,10 @@ export function DatePicker({
                     setOpen(false);
                   }}
                   className={cn(
-                    "mx-auto flex size-9 items-center justify-center rounded-full text-sm tabular-nums outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                    "mx-auto flex size-9 items-center justify-center rounded-lg text-sm tabular-nums outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                     off && "pointer-events-none opacity-30",
-                    !off && !selected && "hover:bg-white/10",
-                    iso === today && !selected && "border border-brand/60 text-brand-ink",
+                    !off && !selected && "hover:bg-muted",
+                    iso === today && !selected && "border border-brand-ink/70 text-brand-ink",
                     selected && "bg-brand font-semibold text-brand-foreground"
                   )}
                 >

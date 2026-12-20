@@ -18,10 +18,10 @@ export default function NetworkStats({ network }: { network: NetworkSummary }) {
       <Container>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-4">
           {stats.map(([value, label], i) => (
-            <div key={label} className="border-t border-white/25 pt-4">
+            <div key={label} className="border-t border-border pt-4">
               <dt className="flex items-baseline justify-between text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                 {label}
-                <span aria-hidden className="tabular-nums">0{i + 1}</span>
+                <span aria-hidden className="tabular-nums text-brand-ink">0{i + 1}</span>
               </dt>
               <dd className="mt-6 text-5xl font-light leading-none tracking-tighter tabular-nums sm:text-6xl">
                 {value}

@@ -36,7 +36,7 @@ export default function AiPicks({ queryString }: { queryString: string }) {
   }
 
   return (
-    <section aria-label="Recommended flights" className="rounded-[1.75rem] border border-white/10 bg-card p-5 shadow-card">
+    <section aria-label="Recommended flights" className="rounded-xl border border-border bg-card p-5 shadow-card">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-title flex items-center gap-2">
@@ -59,7 +59,7 @@ export default function AiPicks({ queryString }: { queryString: string }) {
           value={prefs}
           maxLength={300}
           onChange={(e) => setPrefs(e.target.value)}
-          className="mt-4 h-10 w-full rounded-full border border-input bg-white/10 px-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+          className="mt-4 h-10 w-full rounded-lg border border-input bg-background px-3.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         />
       ) : null}
 

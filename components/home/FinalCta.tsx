@@ -7,18 +7,23 @@ export default function FinalCta() {
   return (
     <Section className="pt-0 sm:pt-0 lg:pt-0">
       <Container>
-        <div className="rounded-[2rem] border border-border bg-surface px-6 py-14 text-center sm:px-12 sm:py-20">
-          <h2 className="text-headline text-balance">Ready when you are</h2>
-          <p className="mx-auto mt-4 max-w-md text-base leading-7 text-muted-foreground">
-            See every upcoming flight, or jump to a booking you already made.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild variant="brand" size="lg">
-              <Link href="/flights">Browse flights</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/my-bookings">Manage booking</Link>
-            </Button>
+        <div className="grid gap-8 border-t border-border pt-12 sm:pt-16 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <div>
+            <p className="text-eyebrow mb-3 text-brand-ink">Departures</p>
+            <h2 className="text-headline text-balance">Ready when you are</h2>
+          </div>
+          <div className="space-y-6 lg:justify-self-end">
+            <p className="max-w-md text-base leading-7 text-muted-foreground">
+              See every upcoming flight, or jump to a booking you already made.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild variant="brand" size="lg">
+                <Link href="/flights">Browse flights</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href="/my-bookings">Manage booking</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </Container>

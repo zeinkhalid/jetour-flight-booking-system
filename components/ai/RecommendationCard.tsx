@@ -27,7 +27,7 @@ export default function RecommendationCard({
   return (
     <article
       aria-label={`${flight.airline} ${flight.flightNo}, ${flight.origin} to ${flight.destination}`}
-      className={cn("rounded-[1.5rem] border border-white/10 bg-white/[0.04] text-left", compact ? "p-3.5" : "p-5")}
+      className={cn("rounded-xl border border-border bg-surface text-left", compact ? "p-3.5" : "p-5")}
     >
       {labels.length ? (
         <div className="mb-3 flex flex-wrap gap-1.5">

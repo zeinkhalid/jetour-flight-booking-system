@@ -64,7 +64,7 @@ export default function AdminFlightsTable({ flights }: { flights: Flight[] }) {
 
   if (flights.length === 0) {
     return (
-      <p className="rounded-[1.75rem] border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+      <p className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
         No flights yet. Add your first flight to start taking bookings.
       </p>
     );
@@ -72,7 +72,7 @@ export default function AdminFlightsTable({ flights }: { flights: Flight[] }) {
 
   return (
     <>
-      <div className="overflow-x-auto rounded-[1.75rem] border border-border bg-card shadow-card">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-card">
         <Table className="min-w-[56rem]">
           <TableHeader>
             <TableRow>

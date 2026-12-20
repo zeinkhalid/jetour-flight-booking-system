@@ -27,10 +27,10 @@
   --color-danger-ink: var(--danger-ink);
   --color-surface: var(--surface);
 
-  /* Elevation: subtle, layered, never heavy */
-  --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.25);
-  --shadow-card: 0 24px 60px -24px oklch(0 0 0 / 0.65);
-  --shadow-pop: 0 30px 80px -20px oklch(0 0 0 / 0.75);
+  /* Elevation: crisp matte layering instead of heavy blur */
+  --shadow-xs: var(--elev-xs);
+  --shadow-card: var(--elev-card);
+  --shadow-pop: var(--elev-pop);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -74,64 +74,128 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Original Jetour look: near-black canvas, translucent white "glass", pill controls, sky-blue glow. */
+/* Light mode: crisp architectural paper, deep jet ink, restrained aviation bronze. */
 :root {
+  color-scheme: light;
+
+  --background: #f6f5f1;
+  --foreground: #111113;
+  --surface: #edebe4;
+
+  --card: #ffffff;
+  --card-foreground: #111113;
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+
+  --primary: #111113;
+  --primary-foreground: #f6f5f1;
+  --brand: #111113;
+  --brand-foreground: #f6f5f1;
+  --brand-soft: oklch(0.55 0.08 72 / 12%);
+  --brand-ink: #8a6128;
+
+  --secondary: #e7e4dc;
+  --secondary-foreground: #111113;
+  --muted: #e9e6df;
+  --muted-foreground: #5c5b57;
+  --accent: oklch(0.55 0.08 72 / 12%);
+  --accent-foreground: #6e4b1c;
+
+  --success: oklch(0.52 0.14 155);
+  --success-soft: oklch(0.52 0.14 155 / 12%);
+  --success-ink: oklch(0.36 0.12 155);
+  --warning: oklch(0.62 0.14 75);
+  --warning-soft: oklch(0.62 0.14 75 / 14%);
+  --warning-ink: oklch(0.42 0.12 72);
+  --destructive: oklch(0.52 0.2 25);
+  --danger-soft: oklch(0.52 0.2 25 / 11%);
+  --danger-ink: oklch(0.45 0.18 25);
+
+  --border: oklch(0.16 0.005 85 / 12%);
+  --input: oklch(0.16 0.005 85 / 20%);
+  --ring: #111113;
+
+  --elev-xs: 0 1px 2px 0 oklch(0 0 0 / 0.05);
+  --elev-card: 0 1px 3px 0 oklch(0 0 0 / 0.05), 0 12px 32px -18px oklch(0 0 0 / 0.12);
+  --elev-pop: 0 16px 48px -16px oklch(0 0 0 / 0.18);
+
+  --chart-1: #111113;
+  --chart-2: oklch(0.52 0.14 155);
+  --chart-3: oklch(0.62 0.14 75);
+  --chart-4: oklch(0.52 0.2 25);
+  --chart-5: #5c5b57;
+
+  --radius: 0.75rem;
+
+  --sidebar: #edebe4;
+  --sidebar-foreground: #111113;
+  --sidebar-primary: #111113;
+  --sidebar-primary-foreground: #f6f5f1;
+  --sidebar-accent: oklch(0.16 0.005 85 / 7%);
+  --sidebar-accent-foreground: #111113;
+  --sidebar-border: oklch(0.16 0.005 85 / 12%);
+  --sidebar-ring: #111113;
+}
+
+/* Dark mode (default): modern obsidian black, matte carbon surfaces, champagne-brass accents. */
+.dark {
   color-scheme: dark;
 
-  --background: #050706;
-  --foreground: oklch(0.985 0 0);
-  --surface: oklch(1 0 0 / 2.5%);
+  --background: #09090b;
+  --foreground: #f5f5f3;
+  --surface: #0e0e11;
 
-  --card: oklch(1 0 0 / 4.5%);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.2 0.004 160);
-  --popover-foreground: oklch(0.985 0 0);
+  --card: #111114;
+  --card-foreground: #f5f5f3;
+  --popover: #16161a;
+  --popover-foreground: #f5f5f3;
 
-  /* Primary = white (as in the original). Brand = the sky accent for the conversion action. */
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.145 0 0);
-  --brand: oklch(0.76 0.13 235);
-  --brand-foreground: oklch(0.145 0 0);
-  --brand-soft: oklch(0.76 0.13 235 / 14%);
-  --brand-ink: oklch(0.84 0.1 235);
+  --primary: #f5f5f3;
+  --primary-foreground: #09090b;
+  --brand: #f5f5f3;
+  --brand-foreground: #09090b;
+  --brand-soft: oklch(0.78 0.08 78 / 12%);
+  --brand-ink: #d4b078;
 
-  --secondary: oklch(1 0 0 / 8%);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(1 0 0 / 8%);
-  --muted-foreground: oklch(1 0 0 / 60%);
-  --accent: oklch(0.76 0.13 235 / 14%);
-  --accent-foreground: oklch(0.84 0.1 235);
+  --secondary: #1b1b20;
+  --secondary-foreground: #f5f5f3;
+  --muted: #18181d;
+  --muted-foreground: #9a9aa3;
+  --accent: oklch(0.78 0.08 78 / 12%);
+  --accent-foreground: #d4b078;
 
   --success: oklch(0.7 0.14 155);
-  --success-soft: oklch(0.7 0.14 155 / 15%);
+  --success-soft: oklch(0.7 0.14 155 / 14%);
   --success-ink: oklch(0.84 0.12 155);
   --warning: oklch(0.78 0.14 80);
-  --warning-soft: oklch(0.78 0.14 80 / 15%);
+  --warning-soft: oklch(0.78 0.14 80 / 14%);
   --warning-ink: oklch(0.87 0.11 85);
-  --destructive: oklch(0.55 0.22 27);
-  --danger-soft: oklch(0.7 0.19 22 / 15%);
+  --destructive: oklch(0.56 0.22 27);
+  --danger-soft: oklch(0.7 0.19 22 / 14%);
   --danger-ink: oklch(0.83 0.11 22);
 
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.76 0.13 235);
+  --input: oklch(1 0 0 / 17%);
+  --ring: #d4b078;
 
-  --chart-1: oklch(0.76 0.13 235);
+  --elev-xs: 0 1px 2px 0 oklch(0 0 0 / 0.35);
+  --elev-card: 0 18px 44px -24px oklch(0 0 0 / 0.72);
+  --elev-pop: 0 28px 68px -20px oklch(0 0 0 / 0.85);
+
+  --chart-1: #d4b078;
   --chart-2: oklch(0.7 0.14 155);
   --chart-3: oklch(0.78 0.14 80);
   --chart-4: oklch(0.7 0.19 22);
-  --chart-5: oklch(0.72 0 0);
+  --chart-5: #9a9aa3;
 
-  --radius: 1rem;
-
-  --sidebar: oklch(1 0 0 / 4.5%);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.76 0.13 235 / 14%);
-  --sidebar-accent-foreground: oklch(0.84 0.1 235);
+  --sidebar: #0d0d10;
+  --sidebar-foreground: #f5f5f3;
+  --sidebar-primary: #f5f5f3;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: oklch(1 0 0 / 7%);
+  --sidebar-accent-foreground: #f5f5f3;
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.76 0.13 235);
+  --sidebar-ring: #d4b078;
 }
 
 /* Type scale: a small, named set. Use these instead of ad-hoc text-[..] sizes. */
@@ -178,18 +242,6 @@
     min-height: 100vh;
   }
 
-  /* Ambient sky/white glows from the original design, fixed behind every page. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(640px 640px at 0% 12%, oklch(0.7 0.15 235 / 0.11), transparent 70%),
-      radial-gradient(560px 560px at 100% 100%, oklch(1 0 0 / 0.05), transparent 70%);
-  }
-
   button,
   input,
   textarea,
@@ -216,14 +268,6 @@
   }
 }
 
-/* Glass: every translucent card blurs what is behind it. */
-@layer utilities {
-  .bg-card {
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-  }
-}
-
 /* Intro splash: visible on first paint, fades itself out, skipped for repeat visits. */
 .splash {
   position: fixed;
@@ -232,7 +276,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #050706;
+  background: var(--background);
+  color: var(--foreground);
   animation: splash-out 0.6s ease 1.3s forwards;
 }
 .no-splash .splash {
@@ -255,7 +300,7 @@
   height: 2px;
   width: 7rem;
   border-radius: 9999px;
-  background: linear-gradient(90deg, transparent, #fff, transparent);
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
   transform-origin: left;
   animation: splash-bar 1.2s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
 }

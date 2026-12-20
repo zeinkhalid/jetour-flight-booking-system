@@ -58,7 +58,7 @@ export default function SuccessView() {
         <p className="mt-3 text-muted-foreground">
           Keep your booking reference. You&apos;ll need it with your email to view or cancel this booking.
         </p>
-        <div className="mt-6 inline-flex items-center gap-3 rounded-[1.75rem] border border-border bg-card px-5 py-3 shadow-card">
+        <div className="mt-6 inline-flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 shadow-card">
           <span className="text-2xl font-semibold tracking-wider tabular-nums">{reference}</span>
           <Button variant="outline" size="sm" onClick={copy} aria-label="Copy booking reference">
             {copied ? <Check aria-hidden /> : <Copy aria-hidden />}

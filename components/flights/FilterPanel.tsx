@@ -127,8 +127,8 @@ export default function FilterPanel({
   return (
     <aside aria-label="Filters" className="lg:sticky lg:top-24 lg:self-start">
       {/* Desktop: always open. Mobile: native disclosure, no JS needed. */}
-      <div className="hidden rounded-[1.75rem] border border-border bg-card p-3 lg:block">{body}</div>
-      <details className="group rounded-[1.75rem] border border-border bg-card lg:hidden">
+      <div className="hidden rounded-xl border border-border bg-card p-3 lg:block">{body}</div>
+      <details className="group rounded-xl border border-border bg-card lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <span className="inline-flex items-center gap-2">
             <SlidersHorizontal className="size-4" aria-hidden />
