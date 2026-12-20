@@ -13,7 +13,8 @@
     "test:e2e": "node e2e/run.mjs",
     "test:a11y": "node e2e/a11y.mjs",
     "test:perf": "node e2e/perf.mjs",
-    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs"
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
+    "create:admin": "node --env-file=.env.local scripts/create-admin.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

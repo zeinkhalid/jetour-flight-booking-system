@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { History, Search, X } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { History, Plane, Search, User, X } from "lucide-react";
 import { toast } from "sonner";
 
 import BookingDetails from "@/components/my-bookings/BookingDetails";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogClose,
@@ -44,6 +46,29 @@ export default function ManageBooking({ initialReference }: { initialReference: 
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [accountUser, setAccountUser] = useState<{ fullName: string; email: string } | null>(null);
+  const [myBookings, setMyBookings] = useState<PublicBooking[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(async (j) => {
+        const u = j?.data?.user;
+        if (!active || !u || !u.email) return;
+        setAccountUser({ fullName: u.fullName, email: u.email });
+        const mine = await fetch("/api/bookings/mine", { cache: "no-store" });
+        const data = mine.ok ? await mine.json() : null;
+        if (active && Array.isArray(data?.data)) {
+          setMyBookings(data.data as PublicBooking[]);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const recent = parseRecent(
     useSyncExternalStore(subscribe, readRecentRaw, () => null)
@@ -87,7 +112,11 @@ export default function ManageBooking({ initialReference }: { initialReference: 
         toast.error(json?.message || "We couldn't cancel this booking.");
         return;
       }
-      setBooking(json.data as PublicBooking);
+      const updated = json.data as PublicBooking;
+      setBooking(updated);
+      setMyBookings((prev) =>
+        prev.map((b) => (b.bookingReference === updated.bookingReference ? updated : b))
+      );
       setConfirmOpen(false);
       toast.success("Booking cancelled. Your seats have been released.");
     } catch {
@@ -97,8 +126,102 @@ export default function ManageBooking({ initialReference }: { initialReference: 
     }
   }
 
+  async function checkIn() {
+    if (!booking || checkingIn) return;
+    setCheckingIn(true);
+    try {
+      const { ok, json } = await post("/api/bookings/checkin", {
+        reference: booking.bookingReference,
+        email: booking.email,
+      });
+      if (!ok) {
+        toast.error(json?.message || "Online check-in is not available for this booking.");
+        return;
+      }
+      const updated = json.data as PublicBooking;
+      setBooking(updated);
+      setMyBookings((prev) =>
+        prev.map((b) => (b.bookingReference === updated.bookingReference ? updated : b))
+      );
+      toast.success(json?.message || "Check-in complete. Your boarding pass is ready.");
+    } catch {
+      toast.error("Network problem. Please try checking in again.");
+    } finally {
+      setCheckingIn(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
+      {accountUser ? (
+        <section
+          aria-label="Your account trips"
+          className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+            <div className="flex items-center gap-2.5">
+              <User className="size-4 text-brand-ink" aria-hidden />
+              <div>
+                <h2 className="text-base font-semibold">Your trips</h2>
+                <p className="text-xs text-muted-foreground">
+                  Signed in as {accountUser.fullName} ({accountUser.email})
+                </p>
+              </div>
+            </div>
+            <Button asChild variant="outline" size="xs">
+              <Link href="/flights">Book another flight</Link>
+            </Button>
+          </div>
+          {myBookings.length === 0 ? (
+            <p className="pt-4 text-sm text-muted-foreground">
+              No reservations linked to your account yet. Bookings you make while signed in (or with {accountUser.email}) appear here automatically.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-border">
+              {myBookings.map((b) => (
+                <li key={b.bookingReference} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                      <Plane className="size-3.5 text-brand-ink" aria-hidden />
+                      <span>{b.route}</span>
+                      <span className="font-mono text-xs text-muted-foreground">{b.bookingReference}</span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {b.flightNo} · {b.departureDate} · {b.passengers} pax
+                      {b.selectedSeats.length ? ` · Seats ${b.selectedSeats.join(", ")}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <StatusBadge status={b.status} />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setBooking(b);
+                        setReference(b.bookingReference);
+                        setEmail(b.email);
+                      }}
+                    >
+                      Open
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4 text-sm">
+          <p className="text-muted-foreground">
+            Have a Jetour account? Sign in to see all your reservations without typing references.
+          </p>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/login">Sign in</Link>
+          </Button>
+        </div>
+      )}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -106,7 +229,7 @@ export default function ManageBooking({ initialReference }: { initialReference: 
         }}
         noValidate
         aria-label="Find your booking"
-        className="rounded-[1.75rem] border border-border bg-card p-5 shadow-card sm:p-6"
+        className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -146,7 +269,7 @@ export default function ManageBooking({ initialReference }: { initialReference: 
       </form>
 
       {recent.length > 0 && !booking ? (
-        <section aria-label="Recent bookings on this device" className="rounded-[1.75rem] border border-border bg-card p-5 shadow-card">
+        <section aria-label="Recent bookings on this device" className="rounded-xl border border-border bg-card p-5 shadow-card">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-medium">
             <History className="size-4 text-muted-foreground" aria-hidden />
             Recent on this device
@@ -184,12 +307,22 @@ export default function ManageBooking({ initialReference }: { initialReference: 
               booking.status !== "Cancelled" ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Need to change passengers or dates? Changes aren&apos;t supported yet. Cancel this
-                    booking and book again.
+                    {booking.checkedInAt
+                      ? `Checked in · Boarding at ${booking.boardingGate ?? "TBA"} (${booking.boardingGroup ?? "Group 3"}).`
+                      : booking.paymentStatus === "Paid"
+                        ? "Check in online to receive your gate, boarding group, and scannable boarding pass."
+                        : "Settle payment at the counter to unlock online check-in, or cancel below."}
                   </p>
-                  <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
-                    Cancel booking
-                  </Button>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {booking.status === "Confirmed" && booking.paymentStatus === "Paid" && !booking.checkedInAt ? (
+                      <Button variant="brand" onClick={checkIn} disabled={checkingIn}>
+                        {checkingIn ? "Checking in…" : "Online check-in"}
+                      </Button>
+                    ) : null}
+                    <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
+                      Cancel booking
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
