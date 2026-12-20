@@ -1,11 +1,15 @@
+import { z } from "zod";
+
 import { requireAdmin } from "@/lib/auth/admin";
-import { ApiError, handleError, ok } from "@/lib/api/response";
+import { ApiError, handleError, ok, readJsonBody } from "@/lib/api/response";
 import { changeBookingStatus, markBookingPaid } from "@/lib/bookings/service";
 import { connectDB } from "@/lib/mongodb";
 import { bookingPaymentPatchSchema, bookingStatusPatchSchema } from "@/lib/validation/booking";
 import Booking from "@/models/Booking";
 
 type RouteContext = { params: Promise<{ id: string }> };
+
+const patchSchema = z.union([bookingPaymentPatchSchema, bookingStatusPatchSchema]);
 
 const notFound = () =>
   new ApiError(404, "BOOKING_NOT_FOUND", "Booking not found.");
@@ -18,7 +22,9 @@ export async function GET(_request: Request, context: RouteContext) {
     const { id } = await context.params;
     const booking = await Booking.findOne({
       bookingReference: id.toUpperCase(),
-    });
+    })
+      .select("-idempotencyKey -__v")
+      .lean();
     if (!booking) throw notFound();
     return ok(booking);
   } catch (error) {
@@ -26,19 +32,17 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 }
 
-// Only `status` may change, and only along valid transitions.
+// Only `status` or `paymentStatus` may change, and only along valid transitions.
 export async function PATCH(request: Request, context: RouteContext) {
   try {
     await requireAdmin();
     const { id } = await context.params;
-    const body = await request.json();
-    if (body && typeof body === "object" && "paymentStatus" in body) {
-      bookingPaymentPatchSchema.parse(body);
+    const body = await readJsonBody(request, patchSchema, 4_096);
+    if ("paymentStatus" in body) {
       const paid = await markBookingPaid(id.toUpperCase());
       return ok(paid, 200, "Payment recorded. The e-ticket is now available.");
     }
-    const { status } = bookingStatusPatchSchema.parse(body);
-    const booking = await changeBookingStatus(id.toUpperCase(), status);
+    const booking = await changeBookingStatus(id.toUpperCase(), body.status);
     return ok(booking, 200, "Booking updated successfully.");
   } catch (error) {
     return handleError(error, "UPDATE_BOOKING_ERROR");

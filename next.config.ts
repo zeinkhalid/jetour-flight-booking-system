@@ -20,9 +20,21 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // Personal data / session endpoints must never be cached by shared caches.
+      // Personal data / session endpoints, admin views, and guest booking pages must never be cached.
       {
         source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      {
+        source: "/admin/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      {
+        source: "/my-bookings",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      {
+        source: "/booking/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
     ];

@@ -60,12 +60,22 @@ describe("rateLimit", () => {
 
 describe("getClientIp", () => {
   const req = (h: Record<string, string>) => new Request("http://x", { headers: h });
+  it("prefers x-vercel-forwarded-for over x-forwarded-for", () => {
+    expect(
+      getClientIp(req({ "x-vercel-forwarded-for": "5.5.5.5", "x-forwarded-for": "9.9.9.9" }))
+    ).toBe("5.5.5.5");
+  });
   it("uses the first x-forwarded-for entry", () => {
     expect(getClientIp(req({ "x-forwarded-for": "9.9.9.9, 10.0.0.1" }))).toBe("9.9.9.9");
   });
   it("falls back to x-real-ip then 'unknown'", () => {
     expect(getClientIp(req({ "x-real-ip": "8.8.8.8" }))).toBe("8.8.8.8");
     expect(getClientIp(req({}))).toBe("unknown");
+  });
+  it("sanitizes and caps attacker-controlled header values", () => {
+    const ip = getClientIp(req({ "x-forwarded-for": `${"a".repeat(200)} $inject` }));
+    expect(ip.length).toBe(64);
+    expect(ip).toMatch(/^[a-zA-Z0-9.:_-]+$/);
   });
 });
 
@@ -82,5 +92,11 @@ describe("enforceRateLimit", () => {
   it("is silent under the limit", async () => {
     findOneAndUpdate.mockResolvedValue({ count: 1 });
     await expect(enforceRateLimit(new Request("http://x"), "lookup", 30, 600)).resolves.toBeUndefined();
+  });
+  it("fails closed with 503 when failClosed is enabled and limiter storage errors", async () => {
+    findOneAndUpdate.mockRejectedValueOnce(new Error("db down"));
+    await expect(
+      enforceRateLimit(new Request("http://x"), "login", 10, 900, { failClosed: true })
+    ).rejects.toMatchObject({ status: 503, code: "SERVICE_UNAVAILABLE" });
   });
 });

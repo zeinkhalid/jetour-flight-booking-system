@@ -49,18 +49,23 @@ export async function rateLimit(
   }
 }
 
+function sanitizeIp(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/[^a-zA-Z0-9.:_-]/g, "").slice(0, 64);
+  return cleaned || null;
+}
+
 /**
  * Best-effort client IP. Behind Vercel/most proxies the platform sets
- * x-forwarded-for; if the app is ever exposed directly this header is
- * spoofable, so don't treat it as strong identity.
+ * x-vercel-forwarded-for / x-forwarded-for; if the app is ever exposed directly
+ * these headers are spoofable, so don't treat them as strong identity.
  */
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
+  const vercel = sanitizeIp(request.headers.get("x-vercel-forwarded-for")?.split(",")[0]);
+  if (vercel) return vercel;
+  const forwarded = sanitizeIp(request.headers.get("x-forwarded-for")?.split(",")[0]);
+  if (forwarded) return forwarded;
+  return sanitizeIp(request.headers.get("x-real-ip")) || "unknown";
 }
 
 /** Throws a 429 ApiError (with Retry-After) when the caller is over the limit. */
@@ -68,9 +73,17 @@ export async function enforceRateLimit(
   request: Request,
   name: string,
   limit: number,
-  windowSeconds: number
+  windowSeconds: number,
+  options?: { failClosed?: boolean }
 ): Promise<void> {
   const result = await rateLimit(`${name}:${getClientIp(request)}`, limit, windowSeconds);
+  if (options?.failClosed && result.count === 0) {
+    throw new ApiError(
+      503,
+      "SERVICE_UNAVAILABLE",
+      "This action is temporarily unavailable. Please try again shortly."
+    );
+  }
   if (!result.ok) {
     throw new ApiError(
       429,

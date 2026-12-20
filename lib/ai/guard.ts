@@ -4,7 +4,7 @@ import { getClientIp, rateLimit } from "@/lib/rateLimit";
 import RateLimit from "@/models/RateLimit";
 
 import type { Usage } from "./client";
-import { readAiConfig, type AiConfig } from "./config";
+import { parseSupportEmail, readAiConfig, type AiConfig } from "./config";
 
 /* Every AI route goes through guardAi() BEFORE any model call. Unlike the booking limiter, which
    fails open so a storage blip can't take the site down, these limits fail CLOSED: if we can't
@@ -58,7 +58,7 @@ export async function guardAi(request: Request, opts: GuardOptions): Promise<AiT
   const config = readAiConfig();
   if (!config) {
     throw new ApiError(503, "AI_NOT_CONFIGURED", "The AI assistant isn't set up yet.", {
-      supportEmail: process.env.SUPPORT_EMAIL?.trim() || null,
+      supportEmail: parseSupportEmail(process.env.SUPPORT_EMAIL),
     });
   }
   const supportEmail = config.supportEmail;
@@ -113,6 +113,9 @@ export async function guardAi(request: Request, opts: GuardOptions): Promise<AiT
   return {
     config,
     settle: async (usage) => {
+      // If the provider completed without reporting token counts (e.g. OpenAI-compatible
+      // streams without usage chunks), keep the conservative reservation instead of refunding.
+      if (usage && usage.inputTokens === 0 && usage.outputTokens === 0) return;
       const delta = (usage ? costMicroUsd(config, usage) : 0) - reserve;
       if (delta === 0) return;
       try {

@@ -42,15 +42,27 @@ export async function POST(request: Request) {
     const system = buildAssistantSystem({ airports, today, flight, supportConfigured: ticket.config.supportEmail !== null });
 
     const encoder = new TextEncoder();
+    let closed = false;
     const stream = new ReadableStream({
       async start(controller) {
-        const send = (d: unknown) => controller.enqueue(encoder.encode(sse(d)));
+        const send = (d: unknown) => {
+          if (closed) return;
+          try {
+            controller.enqueue(encoder.encode(sse(d)));
+          } catch {
+            closed = true;
+          }
+        };
         let usage: Usage | null = null;
+        let emittedChars = 0;
         try {
           for await (const e of runAssistant({ messages: body.messages, system, config: ticket.config, signal: request.signal })) {
-            if (e.type === "text") send(e);
-            else if (e.type === "usage") usage = e.usage;
-            else {
+            if (e.type === "text") {
+              emittedChars += e.text.length;
+              send(e);
+            } else if (e.type === "usage") {
+              usage = e.usage;
+            } else {
               const resolved = await resolveAction(e.action, { airports, today, supportEmail: ticket.config.supportEmail });
               if (resolved) send({ type: "action", action: resolved });
             }
@@ -61,9 +73,22 @@ export async function POST(request: Request) {
           send({ type: "error", code: api.code, message: api.message, supportEmail: ticket.config.supportEmail });
         } finally {
           send({ type: "done" });
-          controller.close();
-          await ticket.settle(usage);
+          if (!closed) {
+            closed = true;
+            try {
+              controller.close();
+            } catch {
+              /* stream already cancelled by client */
+            }
+          }
+          // If output was already streamed before an abort/error, keep the conservative reservation
+          // instead of refunding 100% (prevents free-inference abuse via mid-stream disconnect).
+          const settlement = usage ?? (emittedChars > 0 ? { inputTokens: 0, outputTokens: 0 } : null);
+          await ticket.settle(settlement);
         }
+      },
+      cancel() {
+        closed = true;
       },
     });
 

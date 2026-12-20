@@ -17,10 +17,19 @@ type PageProps = {
 
 export const metadata: Metadata = { title: "Book your flight" };
 
+function decodeParam(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
 export default async function BookingPage({ params, searchParams }: PageProps) {
   const { flightId } = await params;
   const { passengers } = await searchParams;
-  const flight = await getFlightByNo(decodeURIComponent(flightId));
+  const flightNo = decodeParam(flightId);
+  const flight = flightNo ? await getFlightByNo(flightNo) : null;
   if (!flight) notFound();
 
   const requested = Math.floor(Number(passengers)) || 1;
@@ -33,7 +42,7 @@ export default async function BookingPage({ params, searchParams }: PageProps) {
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
             <Link href="/flights" className="hover:text-foreground">Flights</Link>
             <span aria-hidden> / </span>
-            <Link href={`/flights/${flight.flightNo}`} className="hover:text-foreground">
+            <Link href={`/flights/${encodeURIComponent(flight.flightNo)}`} className="hover:text-foreground">
               {flight.flightNo}
             </Link>
             <span aria-hidden> / </span>
@@ -45,7 +54,7 @@ export default async function BookingPage({ params, searchParams }: PageProps) {
           {bookable ? (
             <BookingForm flight={flight} defaultPassengers={requested} />
           ) : (
-            <div className="rounded-[1.75rem] border border-dashed border-border bg-card px-6 py-14 text-center">
+            <div className="rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center">
               <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-full bg-muted">
                 <PlaneTakeoff className="size-5 text-muted-foreground" aria-hidden />
               </div>

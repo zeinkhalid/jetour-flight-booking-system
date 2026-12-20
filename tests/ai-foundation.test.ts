@@ -38,9 +38,33 @@ describe("config", () => {
     expect(readAiConfig({ AI_API_KEY: "k", AI_MODEL: "m", AI_DAILY_BUDGET: "abc" })).toBeNull();
     expect(readAiConfig(ENV)?.model).toBe("m");
   });
-  it("ignores a malformed support email", () => {
+  it("ignores a malformed support email and rejects mailto injection or non-http base URLs", () => {
     expect(readAiConfig({ ...ENV, SUPPORT_EMAIL: "nope" })?.supportEmail).toBeNull();
+    expect(readAiConfig({ ...ENV, SUPPORT_EMAIL: "help@jetour.test?bcc=evil@x.com" })?.supportEmail).toBeNull();
     expect(readAiConfig({ ...ENV, SUPPORT_EMAIL: "help@jetour.test" })?.supportEmail).toBe("help@jetour.test");
+    expect(readAiConfig({ ...ENV, AI_BASE_URL: "file:///etc/passwd" })).toBeNull();
+    expect(readAiConfig({ ...ENV, AI_BASE_URL: "not-a-url" })).toBeNull();
+  });
+});
+
+describe("readJsonBody", () => {
+  it("enforces UTF-8 byte caps and rejects malformed JSON", async () => {
+    const { readJsonBody } = await import("@/lib/api/response");
+    const { z } = await import("zod");
+    const schema = z.object({ a: z.string() });
+    const huge = new Request("http://x", {
+      method: "POST",
+      body: JSON.stringify({ a: "é".repeat(100) }),
+    });
+    await expect(readJsonBody(huge, schema, 100)).rejects.toMatchObject({
+      status: 413,
+      code: "PAYLOAD_TOO_LARGE",
+    });
+    const bad = new Request("http://x", { method: "POST", body: "{not json" });
+    await expect(readJsonBody(bad, schema)).rejects.toMatchObject({
+      status: 400,
+      code: "INVALID_JSON",
+    });
   });
 });
 
@@ -86,6 +110,8 @@ describe("guardAi", () => {
     await ticket.settle({ inputTokens: 10, outputTokens: 10 });
     const delta = findOneAndUpdate.mock.calls[1][1].$inc.count as number;
     expect(delta).toBe(costMicroUsd(ticket.config, { inputTokens: 10, outputTokens: 10 }) - reserved);
+    await ticket.settle({ inputTokens: 0, outputTokens: 0 }); // provider omitted usage: keep reservation
+    expect(findOneAndUpdate).toHaveBeenCalledTimes(2);
     await ticket.settle(null); // call never finished: full refund
     expect(findOneAndUpdate.mock.calls[2][1].$inc.count).toBe(-reserved);
   });
