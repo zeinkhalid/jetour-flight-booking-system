@@ -1,7 +1,19 @@
 import { connectDB } from "@/lib/mongodb";
 import Booking from "@/models/Booking";
 import Flight from "@/models/Flight";
+import User from "@/models/User";
 import type { Flight as FlightType } from "@/types/flight";
+
+export type AdminUser = {
+  _id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: "passenger" | "admin";
+  bookingCount: number;
+  lastLoginAt: string | null;
+  createdAt: string;
+};
 
 export type AdminBooking = {
   _id: string;
@@ -36,7 +48,44 @@ export async function getAdminFlights(): Promise<FlightType[]> {
 export async function getAdminBookings(status?: string): Promise<AdminBooking[]> {
   await connectDB();
   const filter = status && ["Pending", "Confirmed", "Cancelled"].includes(status) ? { status } : {};
-  return plain(await Booking.find(filter).sort({ createdAt: -1 }).limit(500).lean());
+  return plain(await Booking.find(filter).select("-idempotencyKey -__v").sort({ createdAt: -1 }).limit(500).lean());
+}
+
+export async function getAdminUsers(role?: string): Promise<AdminUser[]> {
+  await connectDB();
+  const filter = role === "admin" || role === "passenger" ? { role } : {};
+  const [users, bookingCounts] = await Promise.all([
+    User.find(filter)
+      .select("-passwordHash -__v")
+      .sort({ role: 1, createdAt: -1 })
+      .limit(500)
+      .lean<
+        {
+          _id: unknown;
+          fullName: string;
+          email: string;
+          phone?: string;
+          role: "passenger" | "admin";
+          lastLoginAt?: Date;
+          createdAt?: Date;
+        }[]
+      >(),
+    Booking.aggregate<{ _id: string; count: number }>([
+      { $group: { _id: "$email", count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const counts = new Map(bookingCounts.map((b) => [b._id, b.count]));
+  return users.map((u) => ({
+    _id: String(u._id),
+    fullName: u.fullName,
+    email: u.email,
+    phone: u.phone ?? "",
+    role: u.role === "admin" ? "admin" : "passenger",
+    bookingCount: counts.get(u.email) ?? 0,
+    lastLoginAt: u.lastLoginAt ? new Date(u.lastLoginAt).toISOString() : null,
+    createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : "",
+  }));
 }
 
 export async function getAdminStats() {

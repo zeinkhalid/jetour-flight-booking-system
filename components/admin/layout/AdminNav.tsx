@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, LayoutDashboard, Route } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, Route, Users } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ const LINKS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Flights", href: "/admin/flights", icon: Route },
   { label: "Bookings", href: "/admin/bookings", icon: CalendarCheck },
+  { label: "Users & Staff", href: "/admin/users", icon: Users },
 ];
 
 export default function AdminNav() {
