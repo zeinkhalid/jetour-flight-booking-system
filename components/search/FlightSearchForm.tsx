@@ -2,8 +2,10 @@
 
 import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Search } from "lucide-react";
+import { ArrowLeftRight, Globe, Search } from "lucide-react";
 
+import { AirportCombobox } from "@/components/search/AirportCombobox";
+import RouteAtlasMap from "@/components/search/RouteAtlasMap";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
@@ -17,16 +19,6 @@ import {
 } from "@/lib/flights/searchForm";
 import type { Airport } from "@/lib/flights/service";
 import { cn } from "@/lib/utils";
-
-// Used only when the catalog can't be read, so the form is never empty.
-export const FALLBACK_AIRPORTS: Airport[] = [
-  { code: "MNL", city: "Manila" },
-  { code: "CEB", city: "Cebu" },
-  { code: "NRT", city: "Tokyo" },
-  { code: "ICN", city: "Seoul" },
-  { code: "SIN", city: "Singapore" },
-  { code: "BKK", city: "Bangkok" },
-];
 
 const EMPTY: SearchFormValues = {
   trip: "round",
@@ -46,7 +38,7 @@ function localToday(): string {
 }
 
 const SWAP_BUTTON =
-  "group/swap inline-flex shrink-0 items-center justify-center rounded-full border border-white/15 bg-card text-muted-foreground shadow-xs outline-none transition-colors duration-200 hover:border-white/30 hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-95";
+  "group/swap inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-xs outline-none transition-colors duration-200 hover:border-foreground/30 hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-95";
 
 type Props = {
   airports: Airport[];
@@ -65,16 +57,12 @@ export default function FlightSearchForm({
   const router = useRouter();
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
+  const compact = variant === "compact";
   const [values, setValues] = useState<SearchFormValues>({ ...EMPTY, ...initial });
   const [errors, setErrors] = useState<SearchFormErrors>({});
+  const [showMap, setShowMap] = useState(!compact);
   const formRef = useRef<HTMLFormElement>(null);
-  // Each swap adds a half turn, so the icon keeps rotating the same way.
   const [swapTurns, setSwapTurns] = useState(0);
-
-  const options = airports.length ? airports : FALLBACK_AIRPORTS;
-  const compact = variant === "compact";
-  const airportOptions = options.map((a) => ({ value: a.code, label: `${a.city} (${a.code})` }));
-
 
   const set = <K extends keyof SearchFormValues>(k: K, v: SearchFormValues[K]) => {
     setValues((prev) => ({ ...prev, [k]: v }));
@@ -88,7 +76,6 @@ export default function FlightSearchForm({
     setSwapTurns((n) => n + 1);
   }
 
-  // Outer span: hover turn. Inner icon: a half turn per click. Separate elements so they compose.
   const swapIcon = (
     <span className="flex transition-transform duration-300 ease-out group-hover/swap:rotate-180 group-focus-visible/swap:rotate-180 motion-reduce:transition-none">
       <ArrowLeftRight
@@ -134,95 +121,101 @@ export default function FlightSearchForm({
       noValidate
       aria-label="Search flights"
       className={cn(
-        "rounded-[1.75rem] border border-border bg-card p-4 shadow-pop sm:p-6",
+        "rounded-xl border border-border bg-card p-4 shadow-pop sm:p-6",
         compact && "p-4 shadow-card sm:p-4",
         className
       )}
     >
-      <fieldset className="mb-4 flex gap-1 rounded-xl bg-muted p-1 w-fit">
-        <legend className="sr-only">Trip type</legend>
-        {(
-          [
-            ["round", "Round trip"],
-            ["oneway", "One way"],
-          ] as const
-        ).map(([value, label]) => (
-          <label
-            key={value}
-            className="cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-xs has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40"
-          >
-            <input
-              type="radio"
-              name="trip"
-              value={value}
-              checked={values.trip === value}
-              onChange={() => set("trip", value)}
-              className="sr-only"
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <fieldset className="flex w-fit gap-1 rounded-lg bg-muted p-1">
+          <legend className="sr-only">Trip type</legend>
+          {(
+            [
+              ["round", "Round trip"],
+              ["oneway", "One way"],
+            ] as const
+          ).map(([value, label]) => (
+            <label
+              key={value}
+              className="cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-xs has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40"
+            >
+              <input
+                type="radio"
+                name="trip"
+                value={value}
+                checked={values.trip === value}
+                onChange={() => set("trip", value)}
+                className="sr-only"
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
 
-      <div
-        className={cn(
-          "grid gap-3 sm:grid-cols-2",
-          "lg:grid-cols-4"
-        )}
-      >
-        {/* From + To form one pair with a wider gutter that holds the swap button, so it never overlaps a field. */}
+        <Button
+          type="button"
+          variant={showMap ? "secondary" : "outline"}
+          size="sm"
+          onClick={() => setShowMap((v) => !v)}
+          aria-expanded={showMap}
+        >
+          <Globe aria-hidden className="size-4" />
+          {showMap ? "Hide route atlas" : "Open route atlas"}
+        </Button>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* From + To form one pair with a wider gutter that holds the swap button. */}
         <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-x-(--pair-gap) [--pair-gap:3rem]">
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <Label htmlFor={id("from")}>From</Label>
-            <button
-              type="button"
-              onClick={swap}
-              aria-label="Swap origin and destination"
-              className={cn(SWAP_BUTTON, "h-8 gap-1.5 px-3 text-xs font-medium sm:hidden")}
-            >
-              {swapIcon}
-              Swap
-            </button>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <Label htmlFor={id("from")}>From</Label>
+              <button
+                type="button"
+                onClick={swap}
+                aria-label="Swap origin and destination"
+                className={cn(SWAP_BUTTON, "h-8 gap-1.5 px-3 text-xs font-medium sm:hidden")}
+              >
+                {swapIcon}
+                Swap
+              </button>
+            </div>
+            <div className="relative">
+              <AirportCombobox
+                id={id("from")}
+                value={values.from}
+                onChange={(v) => set("from", v)}
+                extraAirports={airports}
+                placeholder="Any city or IATA"
+                {...a11y("from", "from")}
+              />
+              <button
+                type="button"
+                onClick={swap}
+                aria-label="Swap origin and destination"
+                className={cn(
+                  SWAP_BUTTON,
+                  "absolute left-[calc(100%+var(--pair-gap)/2)] top-1/2 z-10 hidden size-9 -translate-x-1/2 -translate-y-1/2 sm:flex"
+                )}
+              >
+                {swapIcon}
+              </button>
+            </div>
+            {fieldError("from", "from")}
           </div>
-          {/* The select's own box is the positioning context, so the button is centred on it exactly. */}
-          <div className="relative">
-            <SelectMenu
-              id={id("from")}
-              value={values.from}
-              onChange={(v) => set("from", v)}
-              placeholder="Select origin"
-              options={airportOptions}
-              {...a11y("from", "from")}
-            />
-            {/* Centred in the pair gutter, with 0.375rem of clear space on each side. */}
-            <button
-              type="button"
-              onClick={swap}
-              aria-label="Swap origin and destination"
-              className={cn(
-                SWAP_BUTTON,
-                "absolute left-[calc(100%+var(--pair-gap)/2)] top-1/2 z-10 hidden size-9 -translate-x-1/2 -translate-y-1/2 sm:flex"
-              )}
-            >
-              {swapIcon}
-            </button>
-          </div>
-          {fieldError("from", "from")}
-        </div>
 
-        <div>
-          <Label htmlFor={id("to")} className="mb-1.5">To</Label>
-          <SelectMenu
-            id={id("to")}
-            value={values.to}
-            onChange={(v) => set("to", v)}
-            placeholder="Select destination"
-            options={airportOptions}
-            {...a11y("to", "to")}
-          />
-          {fieldError("to", "to")}
-        </div>
+          <div>
+            <Label htmlFor={id("to")} className="mb-1.5">To</Label>
+            <AirportCombobox
+              id={id("to")}
+              value={values.to}
+              onChange={(v) => set("to", v)}
+              extraAirports={airports}
+              placeholder="Anywhere in the world"
+              {...a11y("to", "to")}
+            />
+            {fieldError("to", "to")}
+          </div>
         </div>
 
         <div>
@@ -285,6 +278,16 @@ export default function FlightSearchForm({
           </Button>
         </div>
       </div>
+
+      {showMap ? (
+        <RouteAtlasMap
+          from={values.from}
+          to={values.to}
+          onSelectFrom={(code) => set("from", code)}
+          onSelectTo={(code) => set("to", code)}
+          className="mt-5"
+        />
+      ) : null}
     </form>
   );
 }

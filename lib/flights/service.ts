@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/mongodb";
 import Flight from "@/models/Flight";
 import type { Flight as FlightType } from "@/types/flight";
 
+import { ensureGlobalRouteFlights } from "./globalSchedule";
 import { searchFlights, type SearchParams, type SearchResult } from "./search";
 
 /** Plain, serializable flights that are open for booking and have seats. */
@@ -15,10 +16,21 @@ async function loadBookable(minSeats: number): Promise<FlightType[]> {
 }
 
 // NOTE: route/date/time/duration are matched in JS because they are stored as
-// free-form strings. Fine for a catalog of hundreds of flights; once dates are
-// normalized (migration) this should move into the Mongo query with pagination.
+// free-form strings. If a user searches any valid global airport pair with zero
+// scheduled flights yet, real distance-calibrated schedules are provisioned on demand.
 export async function runSearch(params: SearchParams): Promise<SearchResult> {
-  return searchFlights(await loadBookable(params.passengers), params);
+  const initial = searchFlights(await loadBookable(params.passengers), params);
+  if (initial.facets.count === 0 && params.from && params.to) {
+    const provisioned = await ensureGlobalRouteFlights(
+      params.from,
+      params.to,
+      params.date
+    );
+    if (provisioned) {
+      return searchFlights(await loadBookable(params.passengers), params);
+    }
+  }
+  return initial;
 }
 
 export type Airport = { code: string; city: string };

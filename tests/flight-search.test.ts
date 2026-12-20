@@ -252,3 +252,42 @@ describe("display formatting", () => {
     expect(formatDateShort("garbage")).toBe("garbage");
   });
 });
+
+import {
+  GLOBAL_AIRPORTS,
+  estimateFlightMinutes,
+  findGlobalAirport,
+  formatDuration,
+  haversineKm,
+  searchGlobalAirports,
+} from "@/lib/airports/catalog";
+import { getWorldDots, project, routeArcPath } from "@/lib/airports/worldMap";
+
+describe("global airport catalog & route atlas map", () => {
+  it("spans all 6 inhabited continents and searches by code, city, or country", () => {
+    expect(GLOBAL_AIRPORTS.length).toBeGreaterThanOrEqual(65);
+    expect(findGlobalAirport("cdg")?.city).toBe("Paris");
+    expect(searchGlobalAirports("Japan").map((a) => a.code)).toContain("NRT");
+    expect(searchGlobalAirports("United Kingdom").map((a) => a.code)).toContain("LHR");
+    expect(searchGlobalAirports("Brazil").map((a) => a.code)).toContain("GRU");
+  });
+
+  it("computes realistic Haversine great-circle distance and flight durations", () => {
+    const mnl = findGlobalAirport("MNL")!;
+    const cdg = findGlobalAirport("CDG")!;
+    const km = haversineKm(mnl, cdg);
+    expect(km).toBeGreaterThan(10_000);
+    expect(km).toBeLessThan(11_500);
+    const est = estimateFlightMinutes(km);
+    expect(est.stops).toBe(0);
+    expect(formatDuration(est.minutes)).toMatch(/^\d+h \d{2}m$/);
+  });
+
+  it("rasterizes the dot-matrix world map and generates smooth route arcs", () => {
+    const dots = getWorldDots();
+    expect(dots.length).toBeGreaterThan(900);
+    const a = project(14.5086, 121.0194);
+    const b = project(49.0097, 2.5479);
+    expect(routeArcPath(a, b)).toMatch(/^M [\d.]+ [\d.]+ Q [\d.]+ [\d.-]+ [\d.]+ [\d.]+$/);
+  });
+});
