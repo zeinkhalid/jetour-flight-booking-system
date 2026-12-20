@@ -16,7 +16,7 @@ export default function HowItWorks() {
         <h2 className="text-headline mb-10">How it works</h2>
         <ol className="grid gap-8 md:grid-cols-3">
           {STEPS.map(([title, body], i) => (
-            <li key={title} className="border-t border-border pt-5">
+            <li key={title} className="group border-t border-border pt-5 transition-colors duration-300 hover:border-brand-ink">
               <p className="text-sm font-medium tabular-nums text-brand-ink">
                 0{i + 1}
               </p>

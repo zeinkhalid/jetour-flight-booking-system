@@ -316,11 +316,44 @@
   to { opacity: 0; visibility: hidden; }
 }
 .page-enter {
-  animation: page-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes page-enter {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
+}
+
+/* Smooth scroll-triggered reveal with optional per-element stagger (--delay). */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Live route trajectory flow and hub radar pulse on the Route Atlas map. */
+@keyframes route-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.route-arc-flow {
+  animation: route-flow 1.4s linear infinite;
+}
+@keyframes hub-pulse {
+  0% { transform: scale(1); opacity: 0.75; }
+  70% { transform: scale(1.85); opacity: 0; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+.hub-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hub-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Departures board: a split-flap tile flips into place, staggered per character. */
@@ -337,4 +370,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .board [data-flap], .board[data-live="true"] [data-flap] { animation: none; opacity: 1; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .route-arc-flow, .hub-pulse { animation: none; }
 }

@@ -12,11 +12,11 @@ export default function Faq() {
         <div className="divide-y divide-border border-y border-border">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium transition-colors duration-200 hover:text-brand-ink [&::-webkit-details-marker]:hidden">
                 {q}
                 <span
                   aria-hidden
-                  className="text-xl leading-none text-muted-foreground transition-transform group-open:rotate-45"
+                  className="text-xl leading-none text-muted-foreground transition-transform duration-300 ease-out group-open:rotate-45 group-hover:text-foreground"
                 >
                   +
                 </span>

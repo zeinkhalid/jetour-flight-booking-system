@@ -35,7 +35,7 @@ export default function WhyJetour() {
           {REASONS.map(([title, body], i) => (
             <li
               key={title}
-              className="border-t border-border pt-6"
+              className="group border-t border-border pt-6 transition-colors duration-300 hover:border-brand-ink"
             >
               <p
                 className="text-xs font-medium tracking-[0.18em] text-brand-ink tabular-nums"

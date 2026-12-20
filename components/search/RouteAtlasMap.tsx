@@ -233,24 +233,25 @@ export default function RouteAtlasMap({
             />
           ) : null}
 
-          {/* Active selected route trajectory */}
+          {/* Active selected route trajectory with live directional flow */}
           {activeOriginPt && activeDestPt ? (
             <g>
               <path
                 d={routeArcPath(activeOriginPt, activeDestPt, 0.18)}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.9"
+                strokeOpacity="0.28"
+                strokeWidth="2.2"
                 strokeLinecap="round"
               />
               <path
                 d={routeArcPath(activeOriginPt, activeDestPt, 0.18)}
                 fill="none"
                 stroke="var(--brand-ink)"
-                strokeWidth="1.9"
+                strokeWidth="2"
                 strokeDasharray="6 6"
                 strokeLinecap="round"
-                opacity="0.9"
+                className="route-arc-flow"
               />
             </g>
           ) : null}
@@ -284,6 +285,17 @@ export default function RouteAtlasMap({
                 {/* Generous invisible hit area for easy clicking */}
                 <circle r="10" fill="transparent" />
 
+                {/* Breathing radar ring on active hubs */}
+                {isActive ? (
+                  <circle
+                    r="6.5"
+                    fill="none"
+                    stroke="var(--brand-ink)"
+                    strokeWidth="1.2"
+                    className="hub-pulse"
+                  />
+                ) : null}
+
                 {/* Selection ring */}
                 {isActive || isHover ? (
                   <circle
@@ -292,14 +304,16 @@ export default function RouteAtlasMap({
                     stroke={isActive ? "var(--brand-ink)" : "currentColor"}
                     strokeWidth="1.3"
                     opacity={isActive ? "0.95" : "0.5"}
+                    className="transition-all duration-200"
                   />
                 ) : null}
 
                 {/* Core airport dot */}
                 <circle
-                  r={isActive ? "3.8" : isHover ? "3.4" : isMajorSpoke ? "2.6" : "2.0"}
+                  r={isActive ? "3.8" : isHover ? "3.6" : isMajorSpoke ? "2.6" : "2.0"}
                   fill={isActive ? "var(--brand-ink)" : "currentColor"}
                   opacity={isActive || isHover ? "1" : isMajorSpoke ? "0.78" : "0.45"}
+                  className="transition-all duration-200"
                 />
 
                 {/* Crisp IATA code label on active or hovered hubs */}

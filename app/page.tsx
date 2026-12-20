@@ -9,6 +9,7 @@ import NetworkStats from "@/components/home/NetworkStats";
 import PopularRoutes from "@/components/home/PopularRoutes";
 import WhyJetour from "@/components/home/WhyJetour";
 import Footer from "@/components/layout/Footer";
+import { Reveal } from "@/components/layout/Reveal";
 import { getNetworkSummary } from "@/lib/flights/service";
 
 // Refresh live fares and routes at most every 5 minutes.
@@ -26,15 +27,33 @@ export default async function Home() {
     <>
       <main>
         <Hero airports={airports} />
-        <NetworkStats network={network} />
-        <DepartureBoard flights={network.upcoming} />
-        <PopularRoutes network={network} />
-        <FeaturedFares flights={network.cheapest} />
-        <WhyJetour />
-        <Cabins />
-        <HowItWorks />
-        <Faq />
-        <FinalCta />
+        <Reveal>
+          <NetworkStats network={network} />
+        </Reveal>
+        <Reveal>
+          <DepartureBoard flights={network.upcoming} />
+        </Reveal>
+        <Reveal>
+          <PopularRoutes network={network} />
+        </Reveal>
+        <Reveal>
+          <FeaturedFares flights={network.cheapest} />
+        </Reveal>
+        <Reveal>
+          <WhyJetour />
+        </Reveal>
+        <Reveal>
+          <Cabins />
+        </Reveal>
+        <Reveal>
+          <HowItWorks />
+        </Reveal>
+        <Reveal>
+          <Faq />
+        </Reveal>
+        <Reveal>
+          <FinalCta />
+        </Reveal>
       </main>
       <Footer />
     </>

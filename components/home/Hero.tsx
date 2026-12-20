@@ -23,20 +23,28 @@ export default function Hero({ airports }: { airports: Airport[] }) {
       <Container>
         <div className="max-w-3xl text-[#f5f5f3]">
           <p
-            className="mb-4 text-[0.6875rem] font-medium uppercase tracking-[0.26em] text-[#d4b078]"
-            style={{ fontFamily: 'var(--font-board), "Courier New", monospace' }}
+            className="page-enter mb-4 text-[0.6875rem] font-medium uppercase tracking-[0.26em] text-[#d4b078]"
+            style={{ fontFamily: 'var(--font-board), "Courier New", monospace', animationDelay: "40ms" }}
           >
             Jetour Global Network · 69 Hubs · 6 Continents
           </p>
-          <h1 className="text-display text-balance">
+          <h1
+            className="page-enter text-display text-balance"
+            style={{ animationDelay: "110ms" }}
+          >
             Fly anywhere on Earth.
             <span className="block font-light text-white/75">Plot your route, pick your seat.</span>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-white/75 text-pretty sm:text-lg sm:leading-8">
+          <p
+            className="page-enter mt-5 max-w-xl text-base leading-7 text-white/75 text-pretty sm:text-lg sm:leading-8"
+            style={{ animationDelay: "180ms" }}
+          >
             Search any international city pair on the route atlas, compare all-in fares, select your exact cabin seat, and board with an instant QR pass.
           </p>
         </div>
-        <FlightSearchForm airports={airports} className="mt-10 sm:mt-14" />
+        <div className="page-enter mt-10 sm:mt-14" style={{ animationDelay: "240ms" }}>
+          <FlightSearchForm airports={airports} />
+        </div>
       </Container>
     </section>
   );

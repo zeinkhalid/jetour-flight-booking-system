@@ -37,7 +37,7 @@ export default function Cabins() {
             <li key={c.name}>
               <Link
                 href={`/flights?cabin=${encodeURIComponent(c.name)}`}
-                className="group flex h-full flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-foreground/30 sm:p-8"
+                className="group flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-foreground/30 hover:shadow-pop sm:p-8"
               >
                 <div className="flex items-start justify-between">
                   <div>

@@ -18,7 +18,7 @@ export default function NetworkStats({ network }: { network: NetworkSummary }) {
       <Container>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-4">
           {stats.map(([value, label], i) => (
-            <div key={label} className="border-t border-border pt-4">
+            <div key={label} className="group border-t border-border pt-4 transition-colors duration-300 hover:border-brand-ink">
               <dt className="flex items-baseline justify-between text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                 {label}
                 <span aria-hidden className="tabular-nums text-brand-ink">0{i + 1}</span>

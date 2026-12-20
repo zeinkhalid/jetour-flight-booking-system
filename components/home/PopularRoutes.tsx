@@ -66,7 +66,7 @@ export default function PopularRoutes({
               <li key={p.code}>
                 <Link
                   href={`/flights?to=${p.code}`}
-                  className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-muted shadow-card ring-1 ring-border transition-shadow hover:shadow-pop sm:aspect-[4/5]"
+                  className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-muted shadow-card ring-1 ring-border transition-[transform,box-shadow,ring-color] duration-300 ease-out hover:-translate-y-1 hover:shadow-pop hover:ring-foreground/30 sm:aspect-[4/5]"
                 >
                   {photo ? (
                     <Image
@@ -74,7 +74,7 @@ export default function PopularRoutes({
                       alt=""
                       fill
                       sizes="(min-width: 640px) 33vw, 100vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     />
                   ) : (
                     <div

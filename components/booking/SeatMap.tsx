@@ -187,19 +187,19 @@ export default function SeatMap({
                               }
                               onClick={() => toggle(seat.code)}
                               className={cn(
-                                "flex h-8 w-8 items-center justify-center rounded-md border text-[0.6875rem] font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:w-9",
+                                "flex h-8 w-8 items-center justify-center rounded-md border text-[0.6875rem] font-medium tabular-nums transition-[transform,background-color,border-color,color] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:w-9",
                                 isTaken &&
                                   "cursor-not-allowed border-transparent bg-muted text-muted-foreground/40 line-through",
                                 !isTaken &&
                                   !isPicked &&
                                   !isExtra &&
-                                  "border-input bg-background text-foreground hover:border-foreground/50 hover:bg-muted",
+                                  "border-input bg-background text-foreground hover:scale-105 hover:border-foreground/50 hover:bg-muted active:scale-95",
                                 !isTaken &&
                                   !isPicked &&
                                   isExtra &&
-                                  "border-brand-ink/70 bg-brand-soft text-foreground hover:border-brand-ink",
+                                  "border-brand-ink/70 bg-brand-soft text-foreground hover:scale-105 hover:border-brand-ink active:scale-95",
                                 isPicked &&
-                                  "border-brand bg-brand font-semibold text-brand-foreground"
+                                  "scale-[1.03] border-brand bg-brand font-semibold text-brand-foreground shadow-xs active:scale-95"
                               )}
                             >
                               {isTaken ? "×" : seat.code}
