@@ -8,13 +8,28 @@ import type { NetworkSummary } from "@/lib/flights/service";
 
 import { GLOBAL_AIRPORTS, findGlobalAirport } from "@/lib/airports/catalog";
 
-// Local editorial photography when available; other global cities render an architectural IATA poster.
+// Local editorial photography mapped by IATA airport code (including secondary metro airports).
 const PHOTOS: Record<string, string> = {
+  MNL: "/images/manila.jpg",
+  CEB: "/images/cebu.jpg",
+  DVO: "/images/davao.jpg",
+  HKG: "/images/hong-kong.jpg",
+  KUL: "/images/kuala-lumpur.jpg",
   NRT: "/images/tokyo.jpg",
   HND: "/images/tokyo.jpg",
   ICN: "/images/seoul.jpg",
+  GMP: "/images/seoul.jpg",
   SIN: "/images/singapore.jpg",
   BKK: "/images/bangkok.jpg",
+  DMK: "/images/bangkok.jpg",
+  CDG: "/images/paris.jpg",
+  ORY: "/images/paris.jpg",
+  JFK: "/images/new-york.jpg",
+  EWR: "/images/new-york.jpg",
+  LGA: "/images/new-york.jpg",
+  LHR: "/images/london.jpg",
+  LGW: "/images/london.jpg",
+  SYD: "/images/sydney.jpg",
 };
 
 const GLOBAL_SPOTLIGHT = ["NRT", "CDG", "JFK", "LHR", "SIN", "SYD"];
@@ -45,7 +60,7 @@ export default function PopularRoutes({
   return (
     <Section id="destinations" className="scroll-mt-20">
       <Container>
-        <div className="mb-8 flex items-end justify-between gap-4">
+        <div className="mb-8 flex items-end justify-between gap-4 sm:mb-10">
           <div>
             <p className="text-eyebrow mb-3 text-brand-ink">Destinations</p>
             <h2 className="text-headline">Where to next</h2>
