@@ -125,7 +125,7 @@ export default function SeatMap({
       </div>
 
       {/* Aircraft fuselage cabin grid */}
-      <div className="overflow-x-auto rounded-xl border border-border bg-surface p-4">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface p-4 sm:p-6">
         <div className="mx-auto w-fit min-w-[17rem]">
           {/* Cockpit nose indicator */}
           <div className="mb-4 flex items-center justify-center gap-2 border-b border-border pb-3 text-[0.6875rem] uppercase tracking-[0.22em] text-muted-foreground" style={{ fontFamily: 'var(--font-board), "Courier New", monospace' }}>
@@ -147,7 +147,7 @@ export default function SeatMap({
           </div>
 
           {/* Seat rows */}
-          <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
+          <div className="max-h-72 space-y-1.5 overflow-y-auto px-1 py-1.5">
             {layout.rows.map((row) => {
               const isExit = layout.exitRows.includes(row);
               return (

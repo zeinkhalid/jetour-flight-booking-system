@@ -61,7 +61,7 @@ export default function FilterPanel({
   ).length;
 
   const body = (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <section aria-labelledby="f-stops">
         <h2 id="f-stops" className="text-eyebrow mb-2 px-3 text-muted-foreground">Stops</h2>
         <Option href={href({ stops: undefined })} active={!params.stops}>Any</Option>
@@ -112,14 +112,16 @@ export default function FilterPanel({
       ) : null}
 
       {activeCount > 0 ? (
-        <Link
-          href={href({ maxPrice: undefined, stops: undefined, airline: undefined, depart: undefined })}
-          replace
-          scroll={false}
-          className="block px-3 text-sm font-medium text-brand-ink hover:underline"
-        >
-          Clear filters
-        </Link>
+        <div className="border-t border-border pt-3">
+          <Link
+            href={href({ maxPrice: undefined, stops: undefined, airline: undefined, depart: undefined })}
+            replace
+            scroll={false}
+            className="block px-3 py-1 text-sm font-medium text-brand-ink hover:underline"
+          >
+            Clear filters
+          </Link>
+        </div>
       ) : null}
     </div>
   );
@@ -127,9 +129,9 @@ export default function FilterPanel({
   return (
     <aside aria-label="Filters" className="lg:sticky lg:top-24 lg:self-start">
       {/* Desktop: always open. Mobile: native disclosure, no JS needed. */}
-      <div className="hidden rounded-xl border border-border bg-card p-3 lg:block">{body}</div>
-      <details className="group rounded-xl border border-border bg-card lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+      <div className="hidden rounded-xl border border-border bg-card p-4 shadow-card lg:block">{body}</div>
+      <details className="group rounded-xl border border-border bg-card shadow-card lg:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <span className="inline-flex items-center gap-2">
             <SlidersHorizontal className="size-4" aria-hidden />
             Filters{activeCount ? ` (${activeCount})` : ""}
@@ -137,7 +139,7 @@ export default function FilterPanel({
           <span className="text-muted-foreground group-open:hidden">Show</span>
           <span className="hidden text-muted-foreground group-open:inline">Hide</span>
         </summary>
-        <div className="border-t border-border p-3">{body}</div>
+        <div className="border-t border-border p-4">{body}</div>
       </details>
     </aside>
   );

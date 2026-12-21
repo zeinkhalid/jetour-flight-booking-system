@@ -23,7 +23,7 @@ export default function WhyJetour() {
   return (
     <Section>
       <Container>
-        <div className="mb-10 max-w-2xl">
+        <div className="mb-8 max-w-2xl sm:mb-10">
           <p className="text-eyebrow mb-3 text-brand-ink">Why Jetour</p>
           <h2 className="text-headline text-balance">Booking that stays out of your way</h2>
           <p className="mt-4 text-base leading-7 text-muted-foreground text-pretty">

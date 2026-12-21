@@ -69,8 +69,8 @@ export default async function FlightsPage({ searchParams }: PageProps) {
 
   return (
     <>
-      <main className="min-h-screen bg-surface pb-20 pt-24">
-        <Container className="space-y-6">
+      <main className="min-h-screen bg-surface pb-20 pt-24 sm:pb-24 sm:pt-28">
+        <Container className="space-y-6 sm:space-y-7">
           <NlSearchBar />
           {/* Mobile: collapsed summary so results are visible without scrolling. */}
           <details className="group rounded-xl border border-border bg-card shadow-card lg:hidden">
@@ -85,10 +85,10 @@ export default async function FlightsPage({ searchParams }: PageProps) {
               <span className="shrink-0 font-medium text-brand-ink group-open:hidden">Modify</span>
               <span className="hidden shrink-0 font-medium text-brand-ink group-open:inline">Close</span>
             </summary>
-            <div className="border-t border-border p-2">
+            <div className="border-t border-border">
               <FlightSearchForm
                 variant="compact"
-                className="border-0 shadow-none"
+                className="rounded-none rounded-b-xl border-0 shadow-none"
                 airports={airports}
                 initial={{
                   trip: requested.trip,
@@ -200,7 +200,7 @@ export default async function FlightsPage({ searchParams }: PageProps) {
               ) : null}
             </Panel>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
+            <div className="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-8">
               <FilterPanel params={requested} facets={search.data.facets} />
 
               <section aria-label="Flight results" className="min-w-0 space-y-4">

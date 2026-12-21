@@ -18,7 +18,7 @@ export default async function MyBookingsPage({ searchParams }: PageProps) {
 
   return (
     <>
-      <main className="min-h-screen bg-surface pb-20 pt-28">
+      <main className="min-h-screen bg-surface pb-20 pt-24 sm:pb-24 sm:pt-28">
         <Container className="max-w-3xl space-y-8">
           <PageHeader
             eyebrow="Manage booking"

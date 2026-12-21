@@ -19,7 +19,7 @@ export default function AdminShell({
   return (
     <div className="relative min-h-screen bg-background lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="relative z-10 border-b border-border bg-sidebar lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-8 lg:p-5">
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-8 lg:p-5">
           <div className="flex items-center justify-between gap-2 lg:px-2 lg:pt-1">
             <Link
               href="/admin"
@@ -47,7 +47,7 @@ export default function AdminShell({
       </aside>
 
       <div className="relative z-0 min-w-0">
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
           <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-headline">{title}</h1>

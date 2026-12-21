@@ -18,7 +18,7 @@ export function Section({
   className,
   ...props
 }: React.ComponentProps<"section">) {
-  return <section className={cn("py-12 sm:py-16 lg:py-24", className)} {...props} />;
+  return <section className={cn("py-14 sm:py-16 lg:py-20", className)} {...props} />;
 }
 
 export function PageHeader({

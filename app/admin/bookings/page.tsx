@@ -39,14 +39,14 @@ export default async function AdminBookingsPage({
         </Button>
       }
     >
-      <nav aria-label="Filter by status" className="mb-4 flex w-fit gap-1 rounded-xl bg-muted p-1">
+      <nav aria-label="Filter by status" className="mb-5 flex w-fit gap-1 rounded-lg bg-muted p-1">
         {FILTERS.map((f) => (
           <Link
             key={f}
             href={f === "All" ? "/admin/bookings" : `/admin/bookings?status=${f}`}
             aria-current={active === f ? "true" : undefined}
             className={cn(
-              "rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors",
+              "rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors",
               active === f && "bg-card text-foreground shadow-xs"
             )}
           >

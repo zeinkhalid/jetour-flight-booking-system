@@ -194,7 +194,7 @@ export default function FlightFormDialog({
             </Field>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-border pt-4">
             <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
               Cancel
             </Button>

@@ -7,7 +7,7 @@ export default function FeaturedFares({ flights }: { flights: Flight[] }) {
   return (
     <Section className="bg-surface">
       <Container>
-        <div className="mb-8">
+        <div className="mb-8 sm:mb-10">
           <p className="text-eyebrow mb-3 text-brand-ink">Fares</p>
           <h2 className="text-headline">Lowest fares right now</h2>
         </div>

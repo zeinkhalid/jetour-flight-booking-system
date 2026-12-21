@@ -14,16 +14,16 @@ export default function NetworkStats({ network }: { network: NetworkSummary }) {
   ] as const;
 
   return (
-    <section aria-label="Network at a glance" className="py-14 sm:py-20">
+    <section aria-label="Network at a glance" className="py-10 sm:py-14">
       <Container>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
           {stats.map(([value, label], i) => (
             <div key={label} className="group border-t border-border pt-4 transition-colors duration-300 hover:border-brand-ink">
               <dt className="flex items-baseline justify-between text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                 {label}
                 <span aria-hidden className="tabular-nums text-brand-ink">0{i + 1}</span>
               </dt>
-              <dd className="mt-6 text-5xl font-light leading-none tracking-tighter tabular-nums sm:text-6xl">
+              <dd className="mt-4 text-5xl font-light leading-none tracking-tighter tabular-nums sm:mt-5 sm:text-6xl">
                 {value}
               </dd>
             </div>

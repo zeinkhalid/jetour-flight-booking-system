@@ -78,8 +78,8 @@ const card = "rounded-xl border border-border bg-card p-6 sm:p-8";
 export default function HowItsBuiltPage() {
   return (
     <>
-      <main className="bg-surface pt-28">
-        <Section className="pt-8 sm:pt-12 lg:pt-16">
+      <main className="bg-surface pb-20 pt-24 sm:pb-24 sm:pt-28">
+        <Section className="pt-0 sm:pt-0 lg:pt-0">
           <Container>
             <PageHeader
               eyebrow="Case study"
@@ -111,8 +111,8 @@ export default function HowItsBuiltPage() {
 
         <Section className="pt-0 sm:pt-0 lg:pt-0">
           <Container>
-            <h2 className="text-headline mb-10">What it does</h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <h2 className="text-headline mb-8 sm:mb-10">What it does</h2>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map(([title, body]) => (
                 <li key={title} className={card}>
                   <h3 className="text-title">{title}</h3>
@@ -125,11 +125,11 @@ export default function HowItsBuiltPage() {
 
         <Section className="pt-0 sm:pt-0 lg:pt-0">
           <Container>
-            <div className="mb-10 max-w-2xl">
+            <div className="mb-8 max-w-2xl sm:mb-10">
               <p className="text-eyebrow mb-3 text-brand-ink">Engineering</p>
               <h2 className="text-headline text-balance">Decisions that keep the data honest</h2>
             </div>
-            <ol className="grid gap-4 lg:grid-cols-2">
+            <ol className="grid gap-5 lg:grid-cols-2">
               {DECISIONS.map((d, i) => (
                 <li key={d.title} className={card}>
                   <p className="text-sm font-medium tabular-nums text-brand-ink">
@@ -153,10 +153,10 @@ export default function HowItsBuiltPage() {
 
         <Section className="pt-0 sm:pt-0 lg:pt-0">
           <Container>
-            <h2 className="text-headline mb-10">How it&apos;s tested</h2>
+            <h2 className="text-headline mb-8 sm:mb-10">How it&apos;s tested</h2>
             <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {QUALITY.map(([stat, label]) => (
-                <li key={label} className="border-t border-border pt-5">
+                <li key={label} className="border-t border-border pt-6">
                   <p className="text-headline tabular-nums">{stat}</p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{label}</p>
                 </li>
@@ -165,7 +165,7 @@ export default function HowItsBuiltPage() {
           </Container>
         </Section>
 
-        <Section className="pt-0 sm:pt-0 lg:pt-0">
+        <Section className="pb-0 pt-0 sm:pb-0 sm:pt-0 lg:pb-0 lg:pt-0">
           <Container>
             <div className={`${card} grid gap-8 lg:grid-cols-[1fr_1.4fr]`}>
               <div>

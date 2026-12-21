@@ -33,9 +33,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 function Spec({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="py-3">
+    <div className="border-t border-border py-3.5">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium">{children}</dd>
+      <dd className="mt-1 text-sm font-medium">{children}</dd>
     </div>
   );
 }
@@ -51,8 +51,8 @@ export default async function FlightDetailsPage({ params }: PageProps) {
 
   return (
     <>
-      <main className="min-h-screen bg-surface pb-20 pt-24">
-        <Container className="space-y-6">
+      <main className="min-h-screen bg-surface pb-20 pt-24 sm:pb-24 sm:pt-28">
+        <Container className="space-y-6 sm:space-y-8">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
             <Link href="/flights" className="hover:text-foreground">Flights</Link>
             <span aria-hidden> / </span>
@@ -71,7 +71,7 @@ export default async function FlightDetailsPage({ params }: PageProps) {
             </h1>
           </header>
 
-          <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+          <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
             <div className="space-y-6">
               <section aria-label="Itinerary" className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-8">
                 <p className="mb-6 text-sm text-muted-foreground">
@@ -110,8 +110,8 @@ export default async function FlightDetailsPage({ params }: PageProps) {
               </section>
 
               <section aria-label="Flight details" className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-8">
-                <h2 className="text-title mb-2">Flight details</h2>
-                <dl className="grid divide-y divide-border sm:grid-cols-2 sm:gap-x-10 sm:divide-y-0">
+                <h2 className="text-title mb-4">Flight details</h2>
+                <dl className="grid sm:grid-cols-2 sm:gap-x-10">
                   <Spec label="Airline">{flight.airline}</Spec>
                   <Spec label="Flight number">{flight.flightNo}</Spec>
                   <Spec label="Cabin">{flight.classType}</Spec>
@@ -129,7 +129,7 @@ export default async function FlightDetailsPage({ params }: PageProps) {
             </div>
 
             <aside aria-label="Fare" className="lg:sticky lg:top-24 lg:self-start">
-              <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+              <div className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-6">
                 <p className="text-eyebrow text-muted-foreground">Fare</p>
                 <p className="mt-2 text-4xl font-semibold tabular-nums tracking-tight">
                   {formatPeso(flight.price)}

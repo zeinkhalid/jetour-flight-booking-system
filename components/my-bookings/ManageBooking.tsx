@@ -269,7 +269,7 @@ export default function ManageBooking({ initialReference }: { initialReference: 
       </form>
 
       {recent.length > 0 && !booking ? (
-        <section aria-label="Recent bookings on this device" className="rounded-xl border border-border bg-card p-5 shadow-card">
+        <section aria-label="Recent bookings on this device" className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-6">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-medium">
             <History className="size-4 text-muted-foreground" aria-hidden />
             Recent on this device

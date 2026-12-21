@@ -23,10 +23,10 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className={cn(PANEL, "p-5")}>
+    <div className={cn(PANEL, "p-5 sm:p-6")}>
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight">{value}</p>
-      {note ? <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{note}</p> : null}
+      <p className="mt-2.5 text-3xl font-semibold tabular-nums tracking-tight">{value}</p>
+      {note ? <p className="mt-2 text-xs leading-5 text-muted-foreground">{note}</p> : null}
     </div>
   );
 }
@@ -62,7 +62,7 @@ export default async function AdminPage() {
         </div>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
         <Stat
           accent
           label="Gross reservation value"
@@ -88,7 +88,7 @@ export default async function AdminPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_21rem]">
         <section aria-labelledby="recent" className={PANEL}>
-          <div className="flex items-center justify-between border-b border-border p-5">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">
             <h2 id="recent" className="text-title">Recent bookings</h2>
             <Button asChild variant="ghost" size="sm"><Link href="/admin/bookings">View all</Link></Button>
           </div>
@@ -99,7 +99,7 @@ export default async function AdminPage() {
           ) : (
             <ul className="divide-y divide-border">
               {s.recent.map((b) => (
-                <li key={b._id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                <li key={b._id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       aria-hidden
@@ -125,7 +125,7 @@ export default async function AdminPage() {
         </section>
 
         <div className="space-y-6">
-          <section aria-labelledby="status" className={cn(PANEL, "p-5")}>
+          <section aria-labelledby="status" className={cn(PANEL, "p-5 sm:p-6")}>
             <h2 id="status" className="text-title">Booking status</h2>
             {s.bookings.total === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">Nothing to chart yet.</p>
@@ -167,17 +167,17 @@ export default async function AdminPage() {
           </section>
 
           <section aria-labelledby="low" className={PANEL}>
-            <div className="border-b border-border p-5">
+            <div className="border-b border-border px-5 py-4 sm:px-6">
               <h2 id="low" className="text-title">Selling out</h2>
             </div>
             {s.lowSeats.length === 0 ? (
-              <p className="p-5 text-sm text-muted-foreground">
+              <p className="p-5 text-sm text-muted-foreground sm:p-6">
                 No scheduled flight has 5 or fewer seats left.
               </p>
             ) : (
               <ul className="divide-y divide-border">
                 {s.lowSeats.map((f) => (
-                  <li key={f._id} className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm">
+                  <li key={f._id} className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm sm:px-6">
                     <span>
                       <span className="font-medium">{f.flightNo}</span>
                       <span className="text-muted-foreground"> {f.originCode} → {f.destinationCode}</span>

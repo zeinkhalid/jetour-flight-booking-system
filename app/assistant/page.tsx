@@ -20,7 +20,7 @@ export default async function AssistantPage({ searchParams }: PageProps) {
 
   return (
     <>
-      <main className="min-h-screen bg-surface pb-20 pt-28">
+      <main className="min-h-screen bg-surface pb-20 pt-24 sm:pb-24 sm:pt-28">
         <Container className="space-y-8">
           <header className="max-w-2xl">
             <p className="text-eyebrow mb-3 text-brand-ink">Assistant</p>

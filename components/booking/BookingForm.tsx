@@ -298,7 +298,7 @@ export default function BookingForm({
   });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_23rem]">
+    <div className="grid gap-6 lg:grid-cols-[1fr_23rem] lg:gap-8">
       <BookingOverlay show={busy} />
       {paymentMethod === "GCash" || paymentMethod === "Maya" ? (
         <EwalletDialog
@@ -385,10 +385,10 @@ export default function BookingForm({
         </fieldset>
 
         {/* Step 02: Fare Bundle */}
-        <fieldset className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <fieldset className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-card sm:p-6">
           <legend className="sr-only">Fare bundle</legend>
           <StepTitle step="02" title="Choose fare bundle" />
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3.5 md:grid-cols-3">
             {FARE_TIERS.map((tierId) => {
               const spec = FARE_TIER_SPECS[tierId];
               const active = fareTier === tierId;
@@ -417,7 +417,7 @@ export default function BookingForm({
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{spec.tagline}</p>
-                  <ul className="mt-3 space-y-1.5 border-t border-border pt-3 text-xs text-muted-foreground">
+                  <ul className="mt-3.5 space-y-2 border-t border-border pt-3.5 text-xs text-muted-foreground">
                     {spec.perks.map((perk) => (
                       <li key={perk} className="flex items-start gap-1.5">
                         <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-brand-ink" />
@@ -544,7 +544,7 @@ export default function BookingForm({
 
       {/* Sticky Itinerary & Itemized Fare Breakdown */}
       <aside aria-label="Booking summary" className="lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-title">Fare summary</h2>
             <span
@@ -585,7 +585,7 @@ export default function BookingForm({
             </div>
           </dl>
 
-          <div className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
+          <div className="mt-5 space-y-2.5 border-t border-border pt-4 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Base fare ({passengers} pax)</span>
               <span className="tabular-nums">{formatPeso(breakdown.baseFare, true)}</span>

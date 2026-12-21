@@ -156,13 +156,13 @@ export default function Navbar() {
           {EXPLORE.map((l) => barLink(l))}
         </nav>
 
-        <div className="ml-auto flex h-full items-center gap-1">
+        <div className="ml-auto flex h-full items-center gap-1.5">
           <nav aria-label="Account" className="hidden h-full md:flex">
             {ACCOUNT.map((l) => barLink(l, true))}
           </nav>
-          <ThemeToggle className="ml-1" />
+          <ThemeToggle />
           {user ? (
-            <div className="ml-1 hidden items-center gap-1.5 md:flex">
+            <div className="hidden items-center gap-1.5 md:flex">
               {user.role === "admin" ? (
                 <Button asChild variant="outline" size="sm">
                   <Link href="/admin">
@@ -189,11 +189,11 @@ export default function Navbar() {
               </Button>
             </div>
           ) : (
-            <Button asChild variant="outline" size="sm" className="ml-1 hidden md:inline-flex">
+            <Button asChild variant="outline" size="sm" className="hidden md:inline-flex">
               <Link href="/login">Sign in</Link>
             </Button>
           )}
-          <Button asChild variant="brand" size="sm" className="ml-1.5 hidden md:inline-flex">
+          <Button asChild variant="brand" size="sm" className="hidden md:inline-flex">
             <Link href="/flights">Book a flight</Link>
           </Button>
 
@@ -203,14 +203,16 @@ export default function Navbar() {
                 <Menu aria-hidden />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[min(20rem,90vw)]">
-              <SheetTitle className="px-6 pt-6 text-2xl font-semibold tracking-[-0.04em]">
-                Jetour
-              </SheetTitle>
-              <p className="px-6 text-sm text-muted-foreground">
-                {user ? `Signed in as ${user.fullName}` : "Global Airline Booking"}
-              </p>
-              <nav aria-label="Mobile" className="flex flex-col p-4">
+            <SheetContent side="right" className="w-[min(20rem,90vw)] gap-0">
+              <div className="space-y-1 border-b border-border px-6 pb-4 pt-6 pr-12">
+                <SheetTitle className="text-2xl font-semibold leading-none tracking-[-0.04em]">
+                  Jetour
+                </SheetTitle>
+                <p className="text-sm text-muted-foreground">
+                  {user ? `Signed in as ${user.fullName}` : "Global Airline Booking"}
+                </p>
+              </div>
+              <nav aria-label="Mobile" className="flex flex-1 flex-col overflow-y-auto px-4 pb-6 pt-3">
                 {[
                   ["Explore", EXPLORE],
                   ["Your booking", ACCOUNT],

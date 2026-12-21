@@ -89,7 +89,7 @@ export default function FlightCard({
         </div>
       </div>
 
-      <div className="flex flex-row items-center justify-between gap-4 border-t border-border bg-surface p-5 md:flex-col md:items-stretch md:justify-center md:border-l md:border-t-0">
+      <div className="flex flex-row items-center justify-between gap-4 border-t border-border bg-surface p-5 sm:p-6 md:flex-col md:items-stretch md:justify-center md:gap-5 md:border-l md:border-t-0">
         <div className="md:text-right">
           <p className="text-2xl font-semibold tabular-nums tracking-tight">
             {formatPeso(flight.price)}

@@ -7,7 +7,7 @@ export default function FinalCta() {
   return (
     <Section className="pt-0 sm:pt-0 lg:pt-0">
       <Container>
-        <div className="grid gap-8 border-t border-border pt-12 sm:pt-16 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+        <div className="grid gap-8 border-t border-border pt-14 sm:pt-16 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:pt-20">
           <div>
             <p className="text-eyebrow mb-3 text-brand-ink">Departures</p>
             <h2 className="text-headline text-balance">Ready when you are</h2>

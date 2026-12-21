@@ -6,7 +6,7 @@ import type { Airport } from "@/lib/flights/service";
 
 export default function Hero({ airports }: { airports: Airport[] }) {
   return (
-    <section className="relative isolate overflow-hidden pb-14 pt-28 sm:pb-20 sm:pt-36">
+    <section className="relative isolate overflow-hidden pb-10 pt-24 sm:pb-14 sm:pt-32">
       <Image
         src="/images/bg.jpg"
         alt=""

@@ -40,7 +40,7 @@ export default async function AdminUsersPage({
         </CreateStaffDialog>
       }
     >
-      <nav aria-label="Filter by role" className="mb-4 flex w-fit gap-1 rounded-lg bg-muted p-1">
+      <nav aria-label="Filter by role" className="mb-5 flex w-fit gap-1 rounded-lg bg-muted p-1">
         {FILTERS.map((f) => (
           <Link
             key={f.key}

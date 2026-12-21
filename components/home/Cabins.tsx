@@ -28,11 +28,11 @@ export default function Cabins() {
   return (
     <Section id="cabins" className="scroll-mt-20 bg-surface">
       <Container>
-        <div className="mb-10">
+        <div className="mb-8 sm:mb-10">
           <p className="text-eyebrow mb-3 text-brand-ink">Cabins</p>
           <h2 className="text-headline">Pick how you fly</h2>
         </div>
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-5 md:grid-cols-3 md:gap-6">
           {CABINS.map((c) => (
             <li key={c.name}>
               <Link

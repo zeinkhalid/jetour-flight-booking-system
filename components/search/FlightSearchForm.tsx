@@ -121,8 +121,8 @@ export default function FlightSearchForm({
       noValidate
       aria-label="Search flights"
       className={cn(
-        "rounded-xl border border-border bg-card p-4 shadow-pop sm:p-6",
-        compact && "p-4 shadow-card sm:p-4",
+        "rounded-xl border border-border bg-card p-5 shadow-pop sm:p-6",
+        compact && "p-4 shadow-card sm:p-5",
         className
       )}
     >
@@ -164,9 +164,9 @@ export default function FlightSearchForm({
         </Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* From + To form one pair with a wider gutter that holds the swap button. */}
-        <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-x-(--pair-gap) [--pair-gap:3rem]">
+        <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2 sm:gap-x-(--pair-gap) [--pair-gap:3rem]">
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <Label htmlFor={id("from")}>From</Label>
@@ -285,7 +285,7 @@ export default function FlightSearchForm({
           to={values.to}
           onSelectFrom={(code) => set("from", code)}
           onSelectTo={(code) => set("to", code)}
-          className="mt-5"
+          className="mt-5 sm:mt-6"
         />
       ) : null}
     </form>

@@ -85,7 +85,7 @@ export default function BookingDetails({
         </div>
 
         <div className="p-5 sm:p-6">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-4">
             <p className="text-2xl font-semibold tracking-tight">{booking.route}</p>
             <p className="text-sm text-muted-foreground">
               {booking.flightNo} · {booking.classType}

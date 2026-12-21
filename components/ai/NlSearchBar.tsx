@@ -75,7 +75,7 @@ export default function NlSearchBar({ className }: { className?: string }) {
   return (
     <section
       aria-label="Describe your trip"
-      className={cn("rounded-xl border border-border bg-card p-4 shadow-card sm:p-5", className)}
+      className={cn("rounded-xl border border-border bg-card p-5 shadow-card sm:p-6", className)}
     >
       <form
         onSubmit={(e) => {
@@ -132,13 +132,13 @@ export default function NlSearchBar({ className }: { className?: string }) {
             </p>
 
             {info.notes.map((n) => (
-              <p key={n} className="rounded-2xl border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-sm text-warning-ink">
+              <p key={n} className="rounded-lg border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-sm text-warning-ink">
                 {n}
               </p>
             ))}
             {info.question ? <p className="text-sm font-medium">{info.question}</p> : null}
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {(
                 [
                   ["from", "From"],

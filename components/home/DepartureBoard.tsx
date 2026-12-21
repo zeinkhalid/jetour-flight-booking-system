@@ -68,7 +68,7 @@ export default function DepartureBoard({ flights }: { flights: Flight[] }) {
   if (flights.length === 0) return null;
 
   return (
-    <section aria-label="Upcoming departures" className="pb-14 sm:pb-20">
+    <section aria-label="Upcoming departures" className="pb-6 sm:pb-8">
       <Container>
         <div
           ref={ref}

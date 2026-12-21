@@ -37,8 +37,8 @@ export default async function BookingPage({ params, searchParams }: PageProps) {
 
   return (
     <>
-      <main className="min-h-screen bg-surface pb-20 pt-24">
-        <Container className="space-y-6">
+      <main className="min-h-screen bg-surface pb-20 pt-24 sm:pb-24 sm:pt-28">
+        <Container className="space-y-6 sm:space-y-8">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
             <Link href="/flights" className="hover:text-foreground">Flights</Link>
             <span aria-hidden> / </span>

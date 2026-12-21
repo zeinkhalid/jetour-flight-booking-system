@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function BookingSuccessPage() {
   return (
     <>
-      <main className="min-h-screen bg-surface pb-20 pt-28">
+      <main className="min-h-screen bg-surface pb-20 pt-24 sm:pb-24 sm:pt-28">
         <Container className="max-w-3xl">
           <Suspense fallback={null}>
             <SuccessView />
